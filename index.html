@@ -278,6 +278,7 @@ details.wg summary .t b{display:block;font-size:15.5px}
 details.wg summary .t small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 details.wg summary .ch{color:var(--muted);transition:transform .2s;font-size:20px}
 details.wg[open] summary .ch{transform:rotate(90deg)}
+details.wg p{margin:8px 0 0;font-size:13px}
 details.wg ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.7}
 @media (prefers-reduced-motion:reduce){details.wg summary .ch{transition:none}}
 </style>
@@ -606,7 +607,7 @@ const AppKit = (() => {
 })();
 </script>
 <script>
-const BUILD = '1796025836';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796027397';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -767,7 +768,10 @@ function renderSet(sc) {
     <div class="field"><label for="tok">연결 암호</label><input id="tok" type="password" value="${esc(TOK())}"></div>
     <button class="btn" type="button" id="saveSrv">${ic('link')}연결하기</button>
     <button class="btn ghost" type="button" id="diag">공공데이터 연결 점검</button><div id="diagOut"></div></div>
-  <div class="card"><h2>홈 화면 위젯</h2><p>지금 위치의 열차·버스를 홈·잠금 화면에 보여 주는 위젯은 모양을 고른 뒤에 넣어요.</p></div>
+  <details class="card wg"><summary><span class="ic">${ic('widget')}</span><span class="t"><b>홈 화면 위젯</b><small>지금 위치의 열차·버스를 홈·잠금 화면에 · 설치 4단계</small></span><span class="ch">›</span></summary>
+    <ol><li>App Store 에서 <b>Scriptable</b>(무료)을 받아요</li><li>아래 <b>코드 복사</b>를 눌러요</li><li>Scriptable 에서 + → 붙여넣기 → 이름 '주변실시간' → 처음 실행 때 위치 허용</li><li>홈 화면을 길게 눌러 + → Scriptable → 크기 고르기 → 위젯을 눌러 Script 에서 '주변실시간'</li></ol>
+    <p>역을 고정하려면 위젯 편집의 Parameter 에 역 이름(예: 기흥)을 적어요. 오른쪽 위 ↻ 시각을 누르면 새로 받아요(Scriptable 이 잠깐 열려요). 잠금 화면 위젯도 같은 방법이에요.</p>
+    <button class="btn" type="button" id="copyW">코드 복사</button></details>
   <p class="diag">${AppKit.env(BUILD)}</p>`;
 }
 
@@ -815,6 +819,9 @@ document.addEventListener('click', async e => {
   if (t.closest('#saveSrv')) { const u = document.getElementById('srv').value.trim(), k = document.getElementById('tok').value.trim();
     if (u && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) return AppKit.toast('주소는 …/exec 로 끝나야 해요');
     LS.set('srv', u); LS.set('tok', k); S.demo = !u; LS.del('data'); AppKit.toast(u ? '연결했어요' : '연결을 지웠어요'); return refresh(); }
+  if (t.closest('#copyW')) { if (!SRV()) return AppKit.toast('먼저 서버를 연결해 주세요');
+    try { const src = await (await fetch('widget-loader.txt', { cache: 'no-store' })).text();
+      await navigator.clipboard.writeText(src.replace('__SRV__', SRV()).replace('__TOK__', TOK())); AppKit.toast('복사했어요 — Scriptable 에 붙여 넣어 주세요'); } catch (x) { AppKit.toast('복사하지 못했어요'); } return; }
   if (t.closest('#diag')) { const out = document.getElementById('diagOut'); out.innerHTML = '<p class="lnote">하나씩 불러 보는 중이에요 (10초쯤)…</p>';
     try { const D = await api('nbdiag'); out.innerHTML = `<div class="dg">${D.map(x => `<div class="${x.ok ? 'ok' : 'no'}"><b>${x.ok ? '✓' : '✗'}</b><span>${esc(x.name)}</span><small>${esc(x.msg)}</small></div>`).join('')}</div>`
       + (D.some(x => !x.ok) && !S.demo ? '<p class="lnote">✗ 는 공공데이터포털 활용신청이 빠졌거나 승인 직후라 아직 퍼지지 않은 거예요(보통 1시간 안).</p>' : ''); }
