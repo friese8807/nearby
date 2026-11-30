@@ -607,7 +607,7 @@ const AppKit = (() => {
 })();
 </script>
 <script>
-const BUILD = '1796027397';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796027987';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -619,7 +619,13 @@ const { esc } = AppKit;
   try { const j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))))); const same = j.url === LS.get('srv', '') && j.token === LS.get('tok', '');
     if (!same) { if (j.url) LS.set('srv', j.url); if (j.token) LS.set('tok', j.token); LS.del('data'); setTimeout(() => AppKit.toast('서버를 연결했어요'), 600); } } catch (e) {}
   history.replaceState(null, '', location.pathname + location.search); })();
+/* 지방 출장 앱과 같은 서버 — 같은 주소(github.io)에서 그 앱이 저장해 둔 연결 정보가 보이면 그대로 씀 (사파리에서 둘 다 열었을 때) */
+(() => { if (LS.get('srv', '')) return; try { const u = JSON.parse(localStorage.getItem('local-trip.srv') || 'null'), k = JSON.parse(localStorage.getItem('local-trip.tok') || 'null');
+  if (u && k) { LS.set('srv', u); LS.set('tok', k); setTimeout(() => AppKit.toast('지방 출장 앱의 서버로 연결했어요'), 600); } } catch (e) {} })();
 const SRV = () => LS.get('srv', ''), TOK = () => LS.get('tok', '');
+/* 연결 링크('…#setup=…')를 서버 주소 칸에 붙여 넣어도 됨 */
+function fromLink(t) { const m = String(t).match(/setup=([\w-]+)/); if (!m) return null;
+  try { return JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return null; } }
 const HASH = new URLSearchParams(location.hash.slice(1));
 const S = { demo: !SRV() || HASH.has('demo'), data: LS.get('data', null), lastOk: null, kind: LS.get('kind', 'all'), fav: LS.get('fav', null) };
 
@@ -763,8 +769,8 @@ function renderSet(sc) {
     <div class="opt">${['집', '숙소', '회사'].map(n => `<button type="button" data-save-place="${n}">지금 위치를 '${n}'로</button>`).join('')}</div></div>
   <div class="card"><h2>찾는 범위</h2><p>이 거리 안의 역·정류장을 보여 줘요.</p>
     <div class="opt">${[300, 500, 700, 1000, 1500].map(v => `<button type="button" data-radius="${v}" class="${rad === v ? 'on' : ''}">${distW(v)}</button>`).join('')}</div></div>
-  <div class="card"><h2>서버 연결</h2><p>${SRV() ? '연결돼 있어요 · 지방 출장 앱과 같은 서버예요' : '아직 연결 전이라 예시 자료로 보여요. 지방 출장 앱의 서버 주소·연결 암호를 그대로 넣으면 돼요.'}</p>
-    <div class="field"><label for="srv">서버 주소</label><input id="srv" type="url" value="${esc(SRV())}" placeholder="https://script.google.com/macros/s/…/exec"></div>
+  <div class="card"><h2>서버 연결</h2><p>${SRV() ? '연결돼 있어요 · 지방 출장 앱과 같은 서버예요' : '아직 연결 전이라 예시 자료로 보여요. 지방 출장 앱 설정의 「내 주변 실시간 앱 연결하기」를 누르면 바로 연결돼요. 그 버튼이 복사한 링크를 아래 서버 주소 칸에 붙여 넣어도 돼요.'}</p>
+    <div class="field"><label for="srv">서버 주소</label><input id="srv" type="url" value="${esc(SRV())}" placeholder="…/exec 주소 또는 연결 링크"></div>
     <div class="field"><label for="tok">연결 암호</label><input id="tok" type="password" value="${esc(TOK())}"></div>
     <button class="btn" type="button" id="saveSrv">${ic('link')}연결하기</button>
     <button class="btn ghost" type="button" id="diag">공공데이터 연결 점검</button><div id="diagOut"></div></div>
@@ -816,7 +822,8 @@ document.addEventListener('click', async e => {
   const sp = t.closest('[data-save-place]'); if (sp) { try { const p = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 10000 }));
       const id = 'p' + sp.dataset.savePlace, L = PLACES().filter(x => x.id !== id); L.push({ id, name: sp.dataset.savePlace, lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) });
       LS.set('places', L); tabs.redraw(); AppKit.toast(`지금 위치를 '${sp.dataset.savePlace}'로 저장했어요`); } catch (x) { AppKit.toast('위치를 찾지 못했어요'); } return; }
-  if (t.closest('#saveSrv')) { const u = document.getElementById('srv').value.trim(), k = document.getElementById('tok').value.trim();
+  if (t.closest('#saveSrv')) { let u = document.getElementById('srv').value.trim(), k = document.getElementById('tok').value.trim();
+    const L = fromLink(u); if (L) { u = L.url || ''; k = L.token || k; }
     if (u && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) return AppKit.toast('주소는 …/exec 로 끝나야 해요');
     LS.set('srv', u); LS.set('tok', k); S.demo = !u; LS.del('data'); AppKit.toast(u ? '연결했어요' : '연결을 지웠어요'); return refresh(); }
   if (t.closest('#copyW')) { if (!SRV()) return AppKit.toast('먼저 서버를 연결해 주세요');
