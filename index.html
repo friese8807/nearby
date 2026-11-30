@@ -607,7 +607,7 @@ const AppKit = (() => {
 })();
 </script>
 <script>
-const BUILD = '1796028050';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796028566';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -769,10 +769,11 @@ function renderSet(sc) {
     <div class="opt">${['집', '숙소', '회사'].map(n => `<button type="button" data-save-place="${n}">지금 위치를 '${n}'로</button>`).join('')}</div></div>
   <div class="card"><h2>찾는 범위</h2><p>이 거리 안의 역·정류장을 보여 줘요.</p>
     <div class="opt">${[300, 500, 700, 1000, 1500].map(v => `<button type="button" data-radius="${v}" class="${rad === v ? 'on' : ''}">${distW(v)}</button>`).join('')}</div></div>
-  <div class="card"><h2>서버 연결</h2><p>${SRV() ? '연결돼 있어요 · 지방 출장 앱과 같은 서버예요' : '아직 연결 전이라 예시 자료로 보여요. 지방 출장 앱 설정의 「내 주변 실시간 앱 연결하기」를 누르면 바로 연결돼요. 그 버튼이 복사한 링크를 아래 서버 주소 칸에 붙여 넣어도 돼요.'}</p>
+  <div class="card"><h2>서버 연결</h2><p>${SRV() ? '연결돼 있어요 · 지방 출장 앱과 같은 서버예요' : '아직 연결 전이라 예시 자료로 보여요. 지방 출장 앱 설정에서 「내 주변 실시간 앱 연결하기」를 누르면 링크가 복사돼요. 이 앱으로 돌아와 「복사한 연결 링크 붙여넣기」를 누르면 끝이에요.'}</p>
     <div class="field"><label for="srv">서버 주소</label><input id="srv" type="url" value="${esc(SRV())}" placeholder="…/exec 주소 또는 연결 링크"></div>
     <div class="field"><label for="tok">연결 암호</label><input id="tok" type="password" value="${esc(TOK())}"></div>
-    <button class="btn" type="button" id="saveSrv">${ic('link')}연결하기</button>
+    ${SRV() ? '' : '<button class="btn" type="button" id="pasteSrv">복사한 연결 링크 붙여넣기</button>'}
+    <button class="btn${SRV() ? '' : ' ghost'}" type="button" id="saveSrv">${ic('link')}연결하기</button>
     <button class="btn ghost" type="button" id="diag">공공데이터 연결 점검</button><div id="diagOut"></div></div>
   <details class="card wg"><summary><span class="ic">${ic('widget')}</span><span class="t"><b>홈 화면 위젯</b><small>지금 위치의 열차·버스를 홈·잠금 화면에 · 설치 4단계</small></span><span class="ch">›</span></summary>
     <ol><li>App Store 에서 <b>Scriptable</b>(무료)을 받아요</li><li>아래 <b>코드 복사</b>를 눌러요</li><li>Scriptable 에서 + → 붙여넣기 → 이름 '주변실시간' → 처음 실행 때 위치 허용</li><li>홈 화면을 길게 눌러 + → Scriptable → 크기 고르기 → 위젯을 눌러 Script 에서 '주변실시간'</li></ol>
@@ -822,6 +823,10 @@ document.addEventListener('click', async e => {
   const sp = t.closest('[data-save-place]'); if (sp) { try { const p = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 10000 }));
       const id = 'p' + sp.dataset.savePlace, L = PLACES().filter(x => x.id !== id); L.push({ id, name: sp.dataset.savePlace, lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) });
       LS.set('places', L); tabs.redraw(); AppKit.toast(`지금 위치를 '${sp.dataset.savePlace}'로 저장했어요`); } catch (x) { AppKit.toast('위치를 찾지 못했어요'); } return; }
+  if (t.closest('#pasteSrv')) {   // 홈 화면 앱은 사파리와 저장소가 따로라 링크로 넘어온 연결이 없음 → 클립보드의 연결 링크로
+    let txt = ''; try { txt = await navigator.clipboard.readText(); } catch (x) { return AppKit.toast('붙여넣기를 허용해 주세요 (또는 서버 주소 칸에 길게 눌러 붙여넣기)'); }
+    const L = fromLink(txt); if (!L || !L.url) return AppKit.toast('복사된 연결 링크가 없어요. 지방 출장 앱에서 버튼을 먼저 눌러 주세요');
+    LS.set('srv', L.url); LS.set('tok', L.token || ''); S.demo = false; LS.del('data'); AppKit.toast('연결했어요'); tabs.redraw(); return refresh(); }
   if (t.closest('#saveSrv')) { let u = document.getElementById('srv').value.trim(), k = document.getElementById('tok').value.trim();
     const L = fromLink(u); if (L) { u = L.url || ''; k = L.token || k; }
     if (u && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) return AppKit.toast('주소는 …/exec 로 끝나야 해요');
