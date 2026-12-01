@@ -291,6 +291,15 @@ button{touch-action:manipulation}
 .sh2{margin:0 0 4px;font-size:19px}
 .pinb{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--p-blue);color:var(--p-blue-ink);font-size:13.5px}
 .pinb span{flex:1}.pinb button{border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;padding:6px 12px;cursor:pointer}
+/* 길 안내 (B안) */
+.ph{display:flex;align-items:flex-end;gap:8px;margin-bottom:6px}.ph small{font-size:12px;color:var(--muted);display:block}.ph h2{margin:0;font-size:21px;flex:1}
+.ph{flex-wrap:wrap}.ph small{flex-basis:100%}.pa{border:1px solid var(--line);background:var(--solid);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;border-radius:999px;padding:6px 11px;cursor:pointer}
+.lg{display:inline-flex;align-items:center;gap:3px;background:var(--lc);color:#fff;font-size:12px;font-weight:800;border-radius:8px;padding:3px 7px}.lg svg{width:14px;height:14px}
+.lgs{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.lgs em{font-style:normal;color:var(--muted);font-size:13px}
+.pB{padding:12px 0;border-top:1px solid var(--line)}.pB:first-of-type{border-top:0}
+.pB .t{display:flex;align-items:baseline;gap:8px}.pB .t b{font-size:21px;font-weight:900}.pB .t small{color:var(--muted);font-size:12px}.pB .lv{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--p-stop-ink)}
+.pB .bar{display:flex;gap:3px;margin:8px 0 6px}.pB .bar span{flex:1;height:22px;border-radius:6px;color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center;white-space:nowrap;overflow:hidden}
+.pB ol{margin:0;padding:0;list-style:none}.pB li{position:relative;padding:3px 0 3px 14px;font-size:13px;color:var(--muted)}.pB li::before{content:"";position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--lc)}.pB li b{color:var(--ink)}
 /* 갱신 시각 */
 .hd .upd{font-size:11.5px;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
 /* 버스 노선 화면 (A안) */
@@ -666,7 +675,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796093505';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796093821';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -733,6 +742,10 @@ DEMO.park = { list: [{ name: '마곡나루역 공영주차장', dist: 120, lat: 
   { name: '서울식물원 주차장', dist: 480, lat: 37.5694, lon: 126.8331, se: '공영', fee: '유료', bt: 5, bc: 200, at: 5, ac: 200, open: ['09:00', '21:00'], cap: 320, addr: '서울 강서구 마곡동' },
   { name: '마곡엠밸리7단지 부설', dist: 650, lat: 37.5641, lon: 126.8331, se: '민영', fee: '무료', bt: 0, bc: 0, at: 0, ac: 0, open: ['00:00', '23:59'], cap: 40, addr: '서울 강서구' }] };
 DEMO.bike = { list: [{ name: '마곡나루역 2번출구', dist: 90, lat: 37.5662, lon: 126.8281, bikes: 7, racks: 15 }, { name: '마곡나루역 5번출구', dist: 160, lat: 37.5679, lon: 126.8262, bikes: 0, racks: 10 }, { name: '서울식물원 정문', dist: 420, lat: 37.5703, lon: 126.8310, bikes: 12, racks: 20 }] };
+const PATH_DEMO = { at: '08:12:30', paths: [
+  { time: 38, dist: 13200, legs: [{ kind: 'sub', no: '공항철도', from: '마곡나루', to: '서울역' }], live: { list: [{ lbl: '4분', term: '서울역', at: '김포공항' }, { lbl: '3전역', term: '서울역', at: '검암' }], line: '공항철도' } },
+  { time: 46, dist: 14100, legs: [{ kind: 'sub', no: '9호선', from: '마곡나루', to: '여의도' }, { kind: 'sub', no: '5호선', from: '여의도', to: '서대문' }, { kind: 'bus', no: '172', type: '간선', from: '서대문', to: '서울역버스환승센터' }], live: { list: [{ lbl: '진입', term: '개화', at: '마곡나루' }], line: '9호선' } },
+  { time: 55, dist: 14800, legs: [{ kind: 'bus', no: '601', type: '간선', from: '마곡나루역', to: '서울역버스환승센터' }], live: { bus: { no: '601', type: '간선', min: 6, left: 3, next: 18 }, stop: '마곡나루역' } }] };
 const XFER_DEMO = { list: [
   { line: '9호선', from: '9호선 → 공항철도 서울역 방면', to: '공항철도 서울역 방면', steps: ['9호선 승강장 엘리베이터 이용', '지하 1층 대합실로 이동', '환승통로를 따라 공항철도 쪽으로 이동', '공항철도 엘리베이터 이용', '지하 3층으로 이동', '공항철도 서울역 방면 승강장 도착'].map(d => ({ t: '', d })) },
   { line: '9호선', from: '9호선 → 공항철도 인천공항 방면', to: '공항철도 인천공항 방면', steps: ['9호선 승강장 엘리베이터 이용', '지하 1층 대합실로 이동', '공항철도 인천공항 방면 엘리베이터 이용', '공항철도 인천공항 방면 승강장 도착'].map(d => ({ t: '', d })) },
@@ -749,11 +762,11 @@ async function stList() { if (STL) return STL; if (S.demo) return STL = ST_DEMO;
 const ko = s => String(s).replace(/\s+/g, '');
 function stFind(q) { q = ko(q); if (!q) return []; const L = STL || [];
   return L.filter(x => ko(x[0]).includes(q)).sort((a, b) => (ko(a[0]).startsWith(q) ? 0 : 1) - (ko(b[0]).startsWith(q) ? 0 : 1) || a[0].length - b[0].length).slice(0, 12); }
-const stItem = x => `<button type="button" class="si" data-pin="${esc(x[0])}" data-reg="${esc(x[1])}"><b>${esc(x[0])}역</b>${x[1] !== '수도권' ? `<small>${esc(x[1])}</small>` : ''}<span>${x.slice(2).map(n => `<i class="lb" style="--lc:${lcOf(n)}">${esc(lbShort(n))}</i>`).join('')}</span></button>`;
+const stItem = x => `<button type="button" class="si" data-st-go="${esc(x[0])}" data-reg="${esc(x[1])}"><b>${esc(x[0])}역</b>${x[1] !== '수도권' ? `<small>${esc(x[1])}</small>` : ''}<span>${x.slice(2).map(n => `<i class="lb" style="--lc:${lcOf(n)}">${esc(lbShort(n))}</i>`).join('')}</span></button>`;
 const recent = () => LS.get('recentSt', []);
-function searchBox(id) { return `<div class="sbx"><svg class="ak-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="${id}" type="search" placeholder="역 이름으로 찾기 (예: 기흥)" autocomplete="off" enterkeyhint="search"></div>`; }
+function searchBox(id) { return `<div class="sbx"><svg class="ak-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="${id}" type="search" placeholder="역 이름 (예: 서울역)" autocomplete="off" enterkeyhint="search"></div>`; }
 function openSearch() {
-  SB().innerHTML = `<h2 class="sh2">역 찾기</h2>${searchBox('sq')}<div id="sres">${recent().length ? `<div class="sec">최근 찾은 역</div>${recent().map(stItem).join('')}` : '<p class="lnote">역 이름을 넣으면 그 역 주변의 지하철·버스를 보여 줘요</p>'}</div>`;
+  SB().innerHTML = `<h2 class="sh2">어디로 가세요?</h2>${searchBox('sq')}<div id="sres">${recent().length ? `<div class="sec">최근 찾은 역</div>${recent().map(stItem).join('')}` : '<p class="lnote">역을 고르면 지금 위치에서 그곳까지 지하철·버스 길과 실시간 도착을 보여 줘요</p>'}</div>`;
   sheet.open(); stList(); setTimeout(() => document.getElementById('sq')?.focus(), 300);
 }
 function setPin(n, reg) { S.pin = n ? { n, reg } : null; LS.set('pin', S.pin);
@@ -763,9 +776,30 @@ document.addEventListener('input', e => { const t = e.target; if (t.id !== 'sq')
   const box = document.getElementById('sres');
   stList().then(() => { const R = stFind(t.value); box.innerHTML = t.value.trim() ? (R.length ? R.map(stItem).join('') : '<p class="lnote">그런 이름의 역이 없어요</p>') : ''; }); });
 
+
+/* ── 목적지 길 안내: 지금 위치 → 고른 곳 (서버 path) ── */
+const legCol = l => l.kind === 'sub' ? lcOf(l.no) : bcOf(l.type || '간선');
+const legChip = l => `<span class="lg" style="--lc:${legCol(l)}">${l.kind === 'sub' ? ic('sub') : ic('bus')}${esc(l.kind === 'sub' ? lbShort(l.no) : l.no)}</span>`;
+const liveTxt = p => { const v = p.live || {}; if (v.bus) return `${v.bus.no}번 ${busMin(v.bus)}${v.bus.left ? ' · ' + v.bus.left + '정거장 전' : ''}`; if (v.list && v.list[0]) return `${v.line || p.legs[0].no} ${v.list[0].lbl} · ${v.list[0].term}행`; return '실시간 정보 없음'; };
+async function openPath(name, lat, lon, reg) {
+  SB().innerHTML = `<div class="ph"><small>여기서</small><h2>${esc(name)}</h2><button type="button" class="pa" data-pin="${esc(name.replace(/역$/, ''))}" data-reg="${esc(reg || '')}">이 역 주변 보기</button></div><div class="ak-empty">길을 찾는 중…</div>`;
+  sheet.open();
+  let at = await where().catch(() => null); if (at && at.lat == null) at = S.data && S.data.me;   // 역 기준으로 보는 중이면 그 역에서
+  if (!at) { SB().querySelector('.ak-empty').textContent = '지금 위치를 찾지 못했어요'; return; }
+  let R; try { R = await api('path', { lat: at.lat, lon: at.lon, x: lon, y: lat, name }); } catch (e) { R = { err: e.message, paths: [] }; }
+  if (!sheet.isOpen) return;
+  const P = R.paths || [], box = SB().querySelector('.ak-empty');
+  if (!P.length) { box.textContent = '길을 찾지 못했어요' + (R.err ? ` (${R.err})` : ''); return; }
+  box.outerHTML = pathB(P) + `<p class="diag">서울시 대중교통 길 찾기 · 실시간 ${esc(hm(R.at || ''))} 기준</p>`;
+}
+/* B안(서이사님 고름): 구간 띠 — 탈것마다 색 칸, 아래 단계 */
+function pathB(P) { return P.map((p, i) => `<div class="pB"><div class="t"><b>${p.time}분</b><small>환승 ${p.legs.length - 1}번 · ${(p.dist / 1000).toFixed(1)}km</small><span class="lv">${esc(liveTxt(p))}</span></div>
+  <div class="bar">${p.legs.map(l => `<span style="background:${legCol(l)}">${esc(l.kind === 'sub' ? lbShort(l.no) : l.no)}</span>`).join('')}</div>
+  <ol>${p.legs.map(l => `<li style="--lc:${legCol(l)}"><b>${esc(l.from)}</b> 에서 ${esc(l.kind === 'sub' ? l.no : l.no + '번')} → <b>${esc(l.to)}</b></li>`).join('')}</ol></div>`).join(''); }
+
 /* ── 서버 ── */
 let api = async (action, payload = {}) => {
-  if (S.demo) { await new Promise(r => setTimeout(r, 500)); return action === 'near' ? DEMO : action === 'route' ? ROUTE_DEMO : action === 'xfer' ? XFER_DEMO : action === 'nbdiag' ? [{ name: '예시 모드', ok: false, msg: '서버를 연결하면 점검할 수 있어요' }] : { ok: true }; }
+  if (S.demo) { await new Promise(r => setTimeout(r, 500)); return action === 'near' ? DEMO : action === 'route' ? ROUTE_DEMO : action === 'xfer' ? XFER_DEMO : action === 'path' ? PATH_DEMO : action === 'nbdiag' ? [{ name: '예시 모드', ok: false, msg: '서버를 연결하면 점검할 수 있어요' }] : { ok: true }; }
   const r = await fetch(SRV(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: TOK(), ...payload }) });
   const j = await r.json(); if (!j.ok) throw Object.assign(new Error(j.message || '처리하지 못했어요'), { code: j.code }); return j.data;
 };
@@ -1032,6 +1066,13 @@ document.addEventListener('click', async e => {
     const [la, lo] = gt.dataset.goto.split(',').map(Number); S.focus = gt.dataset.fname; sheet.close(); if (tabs.current !== 'near') tabs.go('near');
     setTimeout(() => { if (!MAP) return; drawMap(MAPEL); MAP.go(la, lo); MAPEL.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250); return; }
   if (t.closest('#srch')) return openSearch();   // 머리말 돋보기(B안)
+  const sg = t.closest('[data-st-go]'); if (sg) {   // 검색에서 고른 역 → 길 안내 (좌표는 서버 place 에서)
+    const n = sg.dataset.stGo, reg = sg.dataset.reg; let ll = S.demo ? { lat: 37.5547, lon: 126.9707 } : null;
+    if (!ll) { try { const P = await api('place', { q: n + '역' }); ll = (P.list || []).find(x => x.kind === 'st' && x.name === n + '역' && (x.reg || '수도권') === reg) || (P.list || [])[0]; } catch (e) {} }
+    if (!ll) return AppKit.toast('역 위치를 찾지 못했어요');
+    const r = recent().filter(x => !(x[0] === n && x[1] === reg)); const it = (STL || []).find(x => x[0] === n && x[1] === reg); if (it) { r.unshift(it); LS.set('recentSt', r.slice(0, 6)); }
+    return openPath(n + '역', ll.lat, ll.lon, reg); }
+  const pg = t.closest('[data-go-path]'); if (pg) { const [la, lo] = pg.dataset.goPath.split(',').map(Number); return openPath(pg.dataset.nm, la, lo, pg.dataset.reg); }
   const pn = t.closest('[data-pin]'); if (pn) return setPin(pn.dataset.pin, pn.dataset.reg);
   if (t.closest('[data-unpin]')) return setPin(null);
   const mo = t.closest('[data-more]'); if (mo) { SB().innerHTML = ({ park: parkCard, bike: bikeCard }[mo.dataset.more])(S.data[mo.dataset.more]); sheet.open(); return; }
