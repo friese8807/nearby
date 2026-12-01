@@ -675,7 +675,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796093950';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796094178';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -783,11 +783,13 @@ document.addEventListener('input', e => { const t = e.target; if (t.id !== 'sq')
 
 
 /* ── 목적지 길 안내: 지금 위치 → 고른 곳 (서버 path) ── */
-const legCol = l => l.kind === 'sub' ? lcOf(l.no) : bcOf(l.type || '간선');
+/* 길 안내 자료에는 버스 종류가 없어 번호 모양으로 짐작: 강서05·서대문06 = 마을, M·9○○○ = 광역, 4자리 = 지선, 3자리 = 간선, 2자리 = 순환 */
+const busType = no => { no = String(no); return /^[가-힣]+\d+(-\d+)?$/.test(no) ? '마을' : /^(M|9\d{3})/.test(no) ? '광역' : /^\d{4}/.test(no) ? '지선' : /^\d{3}$/.test(no) ? '간선' : /^\d{2}$/.test(no) ? '순환' : '일반'; };
+const legCol = l => l.kind === 'sub' ? lcOf(l.no) : bcOf(l.type || busType(l.no));
 const legChip = l => `<span class="lg" style="--lc:${legCol(l)}">${l.kind === 'sub' ? ic('sub') : ic('bus')}${esc(l.kind === 'sub' ? lbShort(l.no) : l.no)}</span>`;
 const liveTxt = p => { const v = p.live || {}; if (v.bus) return `${v.bus.no}번 ${busMin(v.bus)}${v.bus.left ? ' · ' + v.bus.left + '정거장 전' : ''}`; if (v.list && v.list[0]) return `${v.line || p.legs[0].no} ${v.list[0].lbl} · ${v.list[0].term}행`; return '실시간 정보 없음'; };
 async function openPath(name, lat, lon, reg) {
-  SB().innerHTML = `<div class="ph"><small>여기서</small><h2>${esc(name)}</h2><button type="button" class="pa" data-pin="${esc(name.replace(/역$/, ''))}" data-reg="${esc(reg || '')}">이 역 주변 보기</button></div><div class="ak-empty">길을 찾는 중…</div>`;
+  SB().innerHTML = `<div class="ph"><small>여기서</small><h2>${esc(name)}</h2>${reg ? `<button type="button" class="pa" data-pin="${esc(name.replace(/역$/, ''))}" data-reg="${esc(reg)}">이 역 주변 보기</button>` : ''}</div><div class="ak-empty">길을 찾는 중…</div>`;
   sheet.open();
   let at = await where().catch(() => null); if (at && at.lat == null) at = S.data && S.data.me;   // 역 기준으로 보는 중이면 그 역에서
   if (!at) { SB().querySelector('.ak-empty').textContent = '지금 위치를 찾지 못했어요'; return; }
