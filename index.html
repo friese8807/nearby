@@ -675,7 +675,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796101095';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796101211';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -796,7 +796,10 @@ async function openPath(name, lat, lon, reg) {
   let R; try { R = await api('path', { lat: at.lat, lon: at.lon, x: lon, y: lat, name }); } catch (e) { R = { err: e.message, paths: [] }; }
   if (!sheet.isOpen) return;
   const P = R.paths || [], box = SB().querySelector('.ak-empty');
-  if (!P.length) { box.textContent = '길을 찾지 못했어요' + (R.err ? ` (${R.err})` : ''); return; }
+  /* 못 찾았거나 바로 근처면 카카오맵 길찾기로 (서울시 길 찾기는 가까운 곳·일부 구간에서 오류) */
+  const kk = `https://map.kakao.com/link/from/${encodeURIComponent('지금 위치')},${at.lat},${at.lon}/to/${encodeURIComponent(name)},${lat},${lon}`;
+  if (!P.length) { box.innerHTML = (R.here ? `바로 근처예요 · ${distW(R.dist)} · ${walk(R.dist)}` : '길을 찾지 못했어요' + (R.err ? `<br><small>${esc(R.err)}</small>` : ''))
+    + `<br><a class="btn ghost" href="${kk}" target="_blank" rel="noopener">카카오맵에서 길 찾기</a>`; return; }
   box.outerHTML = pathB(P) + `<p class="diag">서울시 대중교통 길 찾기 · 실시간 ${esc(hm(R.at || ''))} 기준</p>`;
 }
 /* B안(서이사님 고름): 구간 띠 — 탈것마다 색 칸, 아래 단계 */
