@@ -675,7 +675,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796094178';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796101095';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -695,7 +695,7 @@ const SRV = () => LS.get('srv', ''), TOK = () => LS.get('tok', '');
 function fromLink(t) { const m = String(t).match(/setup=([\w-]+)/); if (!m) return null;
   try { return JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return null; } }
 const HASH = new URLSearchParams(location.hash.slice(1));
-const S = { pin: LS.get('pin', null), demo: !SRV() || HASH.has('demo'), data: LS.get('data', null), lastOk: null, kind: LS.get('kind', 'all'), fav: LS.get('fav', null) };
+const S = { pin: LS.get('pin', null), demo: !SRV() || HASH.has('demo'), data: LS.get('data', null), lastOk: null, kind: LS.get('kind', 'all'), fav: LS.get('fav', null), favData: LS.get('favData', null), favMeta: LS.get('favMeta', {}) };
 
 /* ── 아이콘 ── */
 const P = {
@@ -831,7 +831,7 @@ async function refresh() {
     const d = await AppKit.spin('#refresh', api('near', at.st ? { st: at.st, reg: at.reg, r: LS.get('radius', 700) } : { lat: at.lat, lon: at.lon, r: LS.get('radius', 700) }));
     if (!seq.is(mine)) return;
     d.mine = at.name || '';
-    S.data = d; S.lastOk = new Date(); LS.set('data', d);
+    S.data = d; S.lastOk = new Date(); LS.set('data', d); noteFavs(); if (tabs.current === 'fav') loadFavs(true);
     document.getElementById('dot').className = 'ak-dot live'; document.getElementById('st').textContent = AppKit.hhmm(S.lastOk) + ' 갱신';
     header();
     const sig = JSON.stringify(d); if (sig === S.sig) return; S.sig = sig;
@@ -847,12 +847,33 @@ function header() { const d = S.data; document.getElementById('where').textConte
 /* ── 즐겨찾기: 'st:마곡나루' · 'bs:정류장 id' ── */
 const favs = () => S.fav || (S.demo ? ['st:마곡나루', 'bs:16187'] : []);
 const isFav = k => favs().includes(k);
+/* 근처 자료 + 즐겨찾기 자료(멀리 있는 것) — 시트·지도가 둘 다에서 찾게 */
+const allSubs = () => { const a = S.data?.subway || []; return a.concat((S.favData?.subway || []).filter(x => !a.some(y => y.name === x.name))); };
+const allStops = () => { const a = S.data?.bus || []; return a.concat((S.favData?.bus || []).filter(x => !a.some(y => y.id === x.id))); };
+/* 멀리서도 다시 받을 수 있게 고를 때 정류장 정보(지역·번호·좌표)를 이 폰에 적어 둠 */
+function favMeta(k) {
+  if (k.startsWith('st:')) { const s = allSubs().find(x => x.name === k.slice(3)); return s ? { reg: s.region } : null; }
+  const b = allStops().find(x => x.id === k.slice(3)); return b ? { src: b.src || S.data?.src, id: b.id, sid: b.sid, ars: b.ars, city: b.city, name: b.name, lat: b.lat, lon: b.lon, dir: b.dir } : null;
+}
+function noteFavs() { let ch = 0; favs().forEach(k => { if (!S.favMeta[k]) { const m = favMeta(k); if (m) { S.favMeta[k] = m; ch = 1; } } }); if (ch) LS.set('favMeta', S.favMeta); }
+let favAt = 0;
+async function loadFavs(force) {
+  if (!S.data || (!force && Date.now() - favAt < 20000)) return; favAt = Date.now();
+  const near = S.data || {}, items = favs().filter(k => k.startsWith('st:') ? !(near.subway || []).some(x => x.name === k.slice(3)) : !(near.bus || []).some(x => x.id === k.slice(3)))
+    .map(k => k.startsWith('st:') ? { k: 'st', n: k.slice(3), reg: S.favMeta[k]?.reg } : S.favMeta[k] ? { k: 'bs', ...S.favMeta[k] } : null).filter(Boolean);
+  if (!items.length || S.demo) { S.favData = { subway: [], bus: [] }; return; }
+  try {
+    const d = await api('favs', { items, lat: near.me?.lat, lon: near.me?.lon });
+    S.favData = d; LS.set('favData', d); noteFavs();
+    if (tabs.current === 'fav' && !sheet.isOpen && !AppKit.editing()) tabs.redraw();
+  } catch (e) { favAt = 0; }
+}
 const starB = k => `<button type="button" class="star${isFav(k) ? ' on' : ''}" data-star="${esc(k)}" aria-label="즐겨찾기">${ic('star')}</button>`;
 
 /* ── 카드 (B안: 노선 띠 위에 열차·버스 위치) ── */
 const hm = t => String(t).slice(0, 5);   // 11:31:20 → 11:31 (갱신 시각)
-const stHead = s => `<div class="hd"><span class="ic">${ic('sub')}</span><div class="gr"><div class="nm">${esc(s.name)}역</div><div class="sub">${s.lines.map(l => `<span class="lb" style="--lc:${lcOf(l.n)}">${esc(lbShort(l.n))}</span>`).join(' ')} <span class="dist">${distW(s.dist)} · ${walk(s.dist)}</span></div>${s.at ? `<div class="upd">${esc(hm(s.at))} 기준 · 서울시 실시간</div>` : ''}</div>${starB('st:' + s.name)}</div>`;
-const bsHead = b => `<div class="hd"><span class="ic">${ic('bus')}</span><div class="gr"><div class="nm">${esc(b.name)}</div><div class="sub">${[b.dir, `<span class="dist">${distW(b.dist)}${b.ars ? ' · ' + esc(b.ars) : ''}</span>`].filter(Boolean).join(' · ')}</div>${b.at ? `<div class="upd">${esc(hm(b.at))} 기준 · 버스 도착 정보</div>` : ''}</div>${starB('bs:' + b.id)}</div>`;
+const stHead = s => `<div class="hd"><span class="ic">${ic('sub')}</span><div class="gr"><div class="nm">${esc(s.name)}역</div><div class="sub">${s.lines.map(l => `<span class="lb" style="--lc:${lcOf(l.n)}">${esc(lbShort(l.n))}</span>`).join(' ')} ${s.dist != null ? `<span class="dist">${distW(s.dist)}${s.dist <= 3000 ? ' · ' + walk(s.dist) : ''}</span>` : ''}</div>${s.at ? `<div class="upd">${esc(hm(s.at))} 기준 · 서울시 실시간</div>` : ''}</div>${starB('st:' + s.name)}</div>`;
+const bsHead = b => `<div class="hd"><span class="ic">${ic('bus')}</span><div class="gr"><div class="nm">${esc(b.name)}</div><div class="sub">${[b.dir, `<span class="dist">${[b.dist != null ? distW(b.dist) : '', b.ars ? esc(b.ars) : ''].filter(Boolean).join(' · ')}</span>`].filter(Boolean).join(' · ')}</div>${b.at ? `<div class="upd">${esc(hm(b.at))} 기준 · 버스 도착 정보</div>` : ''}</div>${starB('bs:' + b.id)}</div>`;
 const busTags = a => `${a.low ? '<i class="tagx">저상</i>' : ''}${a.crowd ? `<i class="tagx crowd">${esc(a.crowd)}</i>` : ''}${a.seat != null ? `<i class="tagx">${a.seat}석</i>` : ''}${a.last ? '<i class="tagx last">막차</i>' : ''}`;
 /* ── 지하철 노선 띠 (X안: 오른쪽으로 가는 열차는 선 위, 왼쪽으로 가는 열차는 역 이름 아래 — 서이사님 고름) ── */
 const trHtml = (o, n, W, cls, lbl) => `<span class="tn${o.goR ? '' : ' l'}${cls}" style="left:${((o.x + W + .5) / n * 100).toFixed(2)}%">${lbl ? `<em>${esc(o.lbl)}</em>` : ''}${o.exp ? '<b class="xb">급</b>' : ''}${TRAIN_SVG}</span>`;
@@ -980,10 +1001,15 @@ function renderNear(sc) {
   const ph = document.getElementById('map'); if (MAP && MAPEL) { ph.replaceWith(MAPEL); drawMap(MAPEL); } else drawMap(ph);
 }
 function renderFav(sc) {
-  const d = S.data || {}, f = favs();
-  const subs = (d.subway || []).filter(s => f.includes('st:' + s.name)), stops = (d.bus || []).filter(b => f.includes('bs:' + b.id));
-  if (!subs.length && !stops.length) { sc.innerHTML = `<div class="ak-empty">${f.length ? '즐겨찾기한 곳이 지금 근처에 없어요.' : '별(☆)을 누른 역·정류장이 여기에 모여요.'}<br>위젯도 즐겨찾기를 먼저 보여 줘요.</div>`; return; }
-  sc.innerHTML = `<div class="sec">즐겨찾기 <em>지금 근처에 있는 것</em></div>` + subs.map(stCard).join('') + stops.map(bsCard).join('');
+  const f = favs(); loadFavs();
+  if (!f.length) { sc.innerHTML = `<div class="ak-empty">별(☆)을 누른 역·정류장이 여기에 모여요.<br>멀리 있어도 실시간으로 보여 줘요.</div>`; return; }
+  /* 고른 순서대로 모두 — 근처에 없는 것은 서버 favs 로 따로 받음 (서이사님: '즐겨찾기 하면 다 나와야') */
+  const S2 = allSubs(), B2 = allStops();
+  const card = k => { const id = k.slice(3);
+    if (k.startsWith('st:')) { const s = S2.find(x => x.name === id); return s ? stCard(s) : wait(k, id + '역', ic('sub')); }
+    const b = B2.find(x => x.id === id); return b ? bsCard(b) : wait(k, S.favMeta[k]?.name || '정류장 ' + id, ic('bus')); };
+  const wait = (k, nm, i) => `<div class="card"><div class="hd"><span class="ic">${i}</span><div class="gr"><div class="nm">${esc(nm)}</div><div class="sub"><span class="dist">${k.startsWith('bs:') && !S.favMeta[k] ? '이 정류장 근처에 한 번 가면 멀리서도 보여요' : '실시간 정보를 받는 중…'}</span></div></div>${starB(k)}</div></div>`;
+  sc.innerHTML = `<div class="sec">즐겨찾기 <em>${f.length}곳 · 고른 순서</em></div>` + f.map(card).join('');
 }
 
 function renderSet(sc) {
@@ -1011,7 +1037,7 @@ function renderSet(sc) {
 const sheet = AppKit.sheet('#sheet');
 const SB = () => document.getElementById('sheetBody');
 function openStation(name) {
-  const s = (S.data?.subway || []).find(x => x.name === name); if (!s) return;
+  const s = allSubs().find(x => x.name === name); if (!s) return;
   SB().innerHTML = `${stHead(s)}${s.lines.map(ln => `<div class="sec"><span class="lb" style="--lc:${lcOf(ln.n)}">${esc(ln.n)}</span></div>${stripX(ln)}${ln.tt || ln.none ? ttRows(ln) : `
     <div class="lvl">${(ln.dirs || []).map(d => `<h4>${esc(d.dir)}${/순환$/.test(d.dir) ? '' : ' 방면'}</h4>${d.arr.map(a => `<div class="lv"><b style="color:${lcOf(ln.n)}">${esc(a.lbl)}</b><span>${esc(a.term)}행${a.exp ? ' <i class="tagx ex">급행</i>' : ''}${a.last ? ' <i class="tagx last">막차</i>' : ''}</span><small>지금 ${esc(a.at)}</small></div>`).join('') || '<div class="lv none">지금 오는 열차 정보가 없어요</div>'}`).join('')}</div>`}`).join('')}
     ${s.lines.length > 1 ? '<div id="xfer"><div class="sec">갈아타는 길</div><p class="lnote">불러오는 중…</p></div>' : ''}
@@ -1033,12 +1059,12 @@ async function loadXfer(name) {
 }
 /* 정류장 상세: 이 정류장에 들어오는 버스 전체 (카드와 같은 모양, 줄을 누르면 노선 위 버스 위치) */
 function openStop(bid) {
-  const b = (S.data?.bus || []).find(x => x.id === bid); if (!b) return;
+  const b = allStops().find(x => x.id === bid); if (!b) return;
   SB().innerHTML = bsCard(b, true).replace(/^<div class="card">/, '<div class="stopsh">') + '<p class="diag">버스를 누르면 노선 위 버스 위치가 보여요</p>';
   sheet.open();
 }
 async function openRoute(rid, bid) {
-  const b = (S.data?.bus || []).find(x => x.id === bid), r = b && b.arr.find(a => a.rid === rid); if (!r) return;
+  const b = allStops().find(x => x.id === bid), r = b && b.arr.find(a => a.rid === rid); if (!r) return;
   const head = sub => `<div class="hd"><span class="bn" style="--bc:${bcOf(r.type, b.src)}">${esc(r.no)}</span><div class="gr"><div class="nm">${esc(b.name)}</div><div class="sub">${esc(sub)}</div></div></div>`;
   SB().innerHTML = head([b.dir, busMin(r)].filter(Boolean).join(' · ')) + '<div class="ak-empty">버스 위치를 받는 중…</div>';
   sheet.open();
@@ -1067,7 +1093,7 @@ const tabs = AppKit.tabs({
 document.addEventListener('click', async e => {
   const t = e.target;
   if (t.closest('#refresh')) return refresh();
-  const st = t.closest('[data-star]'); if (st) { const k = st.dataset.star, f = favs().slice(), i = f.indexOf(k); i < 0 ? f.push(k) : f.splice(i, 1); S.fav = f; LS.set('fav', f); st.classList.toggle('on', i < 0); AppKit.toast(i < 0 ? '즐겨찾기에 넣었어요' : '즐겨찾기에서 뺐어요'); return; }
+  const st = t.closest('[data-star]'); if (st) { const k = st.dataset.star, f = favs().slice(), i = f.indexOf(k); i < 0 ? f.push(k) : f.splice(i, 1); S.fav = f; LS.set('fav', f); if (i < 0) { const m = favMeta(k); if (m) S.favMeta[k] = m; } else delete S.favMeta[k]; LS.set('favMeta', S.favMeta); st.classList.toggle('on', i < 0); if (tabs.current === 'fav') { if (i >= 0) tabs.redraw(); else loadFavs(true); } AppKit.toast(i < 0 ? '즐겨찾기에 넣었어요' : '즐겨찾기에서 뺐어요'); return; }
   const kd = t.closest('[data-kind]'); if (kd) { S.kind = kd.dataset.kind; LS.set('kind', S.kind); return tabs.redraw(); }
   const gt = t.closest('[data-goto]'); if (gt) {   // 따릉이 줄: 시트 닫고 지도를 그 대여소로
     const [la, lo] = gt.dataset.goto.split(',').map(Number); S.focus = gt.dataset.fname; sheet.close(); if (tabs.current !== 'near') tabs.go('near');
