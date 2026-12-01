@@ -253,6 +253,12 @@ button{touch-action:manipulation}
 .sumc .sc{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--solid);color:var(--ink);border-radius:14px;padding:9px 12px;font:inherit;cursor:pointer;max-width:220px;text-align:left}
 .sumc .sc svg{width:22px;height:22px;color:var(--accent);flex:none}.sumc .sc span{min-width:0;display:flex;flex-direction:column}
 .sumc .sc b{font-size:14px;white-space:nowrap}.sumc .sc small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 갈아타는 길 */
+.xb2 details{border-top:1px solid var(--line);padding:10px 0}.xb2 summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer}.xb2 summary::-webkit-details-marker{display:none}
+.xb2 summary b{flex:1;font-size:14.5px}.xb2 summary small{color:var(--muted);font-size:12px}.xb2 .ch{color:var(--muted);transition:transform .2s}.xb2 details[open] .ch{transform:rotate(90deg)}.xb2 .xt{position:relative;margin:10px 0 0 4px}.xt>div{position:relative;display:flex;gap:10px;align-items:center;padding:6px 0 6px 0;font-size:14px}
+.xt>div:not(:last-child)::after{content:"";position:absolute;left:15px;top:34px;bottom:-6px;width:2px;background:var(--line)}
+.xt .ico{flex:none;width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:16px}
+.xt .end .ico{background:#2e9b4e}.xt .end span:last-child{font-weight:800}
 /* 시트: 역 상세·버스 노선 */
 .sh h2{margin:0;font-size:20px}
 .sh .hd{margin-bottom:6px}
@@ -619,7 +625,7 @@ const AppKit = (() => {
 })();
 </script>
 <script>
-const BUILD = '1796087614';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796089045';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -700,12 +706,17 @@ DEMO.park = { list: [{ name: '마곡나루역 공영주차장', dist: 120, se: '
   { name: '서울식물원 주차장', dist: 480, se: '공영', fee: '유료', bt: 5, bc: 200, at: 5, ac: 200, open: ['09:00', '21:00'], cap: 320, addr: '서울 강서구 마곡동' },
   { name: '마곡엠밸리7단지 부설', dist: 650, se: '민영', fee: '무료', bt: 0, bc: 0, at: 0, ac: 0, open: ['00:00', '23:59'], cap: 40, addr: '서울 강서구' }] };
 DEMO.bike = { list: [{ name: '마곡나루역 2번출구', dist: 90, bikes: 7, racks: 15 }, { name: '마곡나루역 5번출구', dist: 160, bikes: 0, racks: 10 }, { name: '서울식물원 정문', dist: 420, bikes: 12, racks: 20 }] };
+const XFER_DEMO = { list: [
+  { line: '9호선', from: '9호선 → 공항철도 서울역 방면', to: '공항철도 서울역 방면', steps: ['9호선 승강장 엘리베이터 이용', '지하 1층 대합실로 이동', '환승통로를 따라 공항철도 쪽으로 이동', '공항철도 엘리베이터 이용', '지하 3층으로 이동', '공항철도 서울역 방면 승강장 도착'].map(d => ({ t: '', d })) },
+  { line: '9호선', from: '9호선 → 공항철도 인천공항 방면', to: '공항철도 인천공항 방면', steps: ['9호선 승강장 엘리베이터 이용', '지하 1층 대합실로 이동', '공항철도 인천공항 방면 엘리베이터 이용', '공항철도 인천공항 방면 승강장 도착'].map(d => ({ t: '', d })) },
+  { line: '공항철도', from: '공항철도 → 9호선 개화 방면', to: '9호선 개화 방면', steps: ['공항철도 승강장 엘리베이터 이용', '지하 1층 대합실로 이동', '9호선 엘리베이터 이용', '9호선 개화 방면 승강장 도착'].map(d => ({ t: '', d })) },
+  { line: '공항철도', from: '공항철도 → 9호선 중앙보훈병원 방면', to: '9호선 중앙보훈병원 방면', steps: ['공항철도 승강장 엘리베이터 이용', '지하 1층 대합실로 이동', '9호선 엘리베이터 이용', '9호선 중앙보훈병원 방면 승강장 도착'].map(d => ({ t: '', d })) }] };
 const ROUTE_DEMO = { from: '개화역', to: '혜화동', more: [true, true], me: 7, stops: ['개화역', '방화동', '공항시장', '신방화역', '마곡역', '서울식물원', '마곡엠밸리', '마곡나루역', '양천향교역', '가양역', '증미역', '등촌역'],
   buses: [{ at: 6, plate: '서울74사1234', low: true }, { at: 1, plate: '서울74사5678' }] };
 
 /* ── 서버 ── */
 let api = async (action, payload = {}) => {
-  if (S.demo) { await new Promise(r => setTimeout(r, 500)); return action === 'near' ? DEMO : action === 'route' ? ROUTE_DEMO : action === 'nbdiag' ? [{ name: '예시 모드', ok: false, msg: '서버를 연결하면 점검할 수 있어요' }] : { ok: true }; }
+  if (S.demo) { await new Promise(r => setTimeout(r, 500)); return action === 'near' ? DEMO : action === 'route' ? ROUTE_DEMO : action === 'xfer' ? XFER_DEMO : action === 'nbdiag' ? [{ name: '예시 모드', ok: false, msg: '서버를 연결하면 점검할 수 있어요' }] : { ok: true }; }
   const r = await fetch(SRV(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: TOK(), ...payload }) });
   const j = await r.json(); if (!j.ok) throw Object.assign(new Error(j.message || '처리하지 못했어요'), { code: j.code }); return j.data;
 };
@@ -834,8 +845,22 @@ function openStation(name) {
   const s = (S.data?.subway || []).find(x => x.name === name); if (!s) return;
   SB().innerHTML = `${stHead(s)}${s.lines.map(ln => `<div class="sec"><span class="lb" style="--lc:${lcOf(ln.n)}">${esc(ln.n)}</span></div>${strip(ln)}${ln.tt || ln.none ? ttRows(ln) : `
     <div class="lvl">${(ln.dirs || []).map(d => `<h4>${esc(d.dir)}${/순환$/.test(d.dir) ? '' : ' 방면'}</h4>${d.arr.map(a => `<div class="lv"><b style="color:${lcOf(ln.n)}">${esc(a.lbl)}</b><span>${esc(a.term)}행${a.exp ? ' <i class="tagx ex">급행</i>' : ''}${a.last ? ' <i class="tagx last">막차</i>' : ''}</span><small>지금 ${esc(a.at)}</small></div>`).join('') || '<div class="lv none">지금 오는 열차 정보가 없어요</div>'}`).join('')}</div>`}`).join('')}
+    ${s.lines.length > 1 ? '<div id="xfer"><div class="sec">갈아타는 길</div><p class="lnote">불러오는 중…</p></div>' : ''}
     <p class="diag">${s.region === '수도권' ? '서울시 실시간 도착 정보' : '국토교통부 지하철 시간표'} · ${esc(S.data.at || '')} 기준</p>`;
   sheet.open();
+  if (s.lines.length > 1) loadXfer(s.name);
+}
+/* 갈아타는 길 (국토교통부 환승 이동경로 — 엘리베이터로 가는 길) */
+const stepIc = d => /엘리베이터/.test(d) ? '🛗' : /도착/.test(d) ? '🚉' : /층/.test(d) ? '↕️' : '🚶';
+async function loadXfer(name) {
+  let X; try { X = await api('xfer', { st: name }); } catch (e) { X = { err: e.message, list: [] }; }
+  const box = document.getElementById('xfer'); if (!box) return;
+  const L = X.list || [], head = '<div class="sec">갈아타는 길 <em>엘리베이터로 가는 길</em></div>';
+  if (!L.length) { box.innerHTML = head + `<p class="lnote">${esc(X.err || '이 역의 갈아타는 길 정보가 없어요')}</p>`; return; }
+  const title = p => esc(p.from.replace(/^(.+?)\s*→\s*/, '$1 → '));
+  /* 경로 한 줄씩(B안), 누르면 그림 단계(C안 모양) — 서이사님 */
+  const pic = p => `<div class="xt">${p.steps.map((x, i) => `<div class="${i === p.steps.length - 1 ? 'end' : ''}"><span class="ico">${stepIc(x.d || x.t)}</span><span>${esc(x.d || x.t)}</span></div>`).join('')}</div>`;
+  box.innerHTML = head + `<div class="xb2">${L.map(p => `<details><summary><b>${title(p)}</b><small>${p.steps.length}단계</small><span class="ch">›</span></summary>${pic(p)}</details>`).join('')}</div>`;
 }
 async function openRoute(rid, bid) {
   const b = (S.data?.bus || []).find(x => x.id === bid), r = b && b.arr.find(a => a.rid === rid); if (!r) return;
