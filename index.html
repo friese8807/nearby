@@ -296,6 +296,9 @@ button{touch-action:manipulation}
 .ph{flex-wrap:wrap}.ph small{flex-basis:100%}.pa{border:1px solid var(--line);background:var(--solid);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;border-radius:999px;padding:6px 11px;cursor:pointer}
 .lg{display:inline-flex;align-items:center;gap:3px;background:var(--lc);color:#fff;font-size:12px;font-weight:800;border-radius:8px;padding:3px 7px}.lg svg{width:14px;height:14px}
 .lgs{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.lgs em{font-style:normal;color:var(--muted);font-size:13px}
+.pB .bar span .ak-ic{width:14px;height:14px;margin-right:3px;stroke:#fff;vertical-align:-2px}.pB .bar>span{display:flex!important;align-items:center;justify-content:center;gap:2px}
+.mk .pm b .ak-ic{width:13px;height:13px;stroke:#fff;margin-right:3px;vertical-align:-2px}.mk .pm b{display:flex;align-items:center}
+.pB ol.syC li{padding-left:0}.pB ol.syC li::before{display:none}.pB .st2{display:inline-flex;align-items:center;gap:2px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--lc);border-radius:6px;padding:1px 6px 1px 4px;margin-right:6px;vertical-align:1px}.pB .st2 .ak-ic{width:12px;height:12px;stroke:#fff}
 .pmini{height:130px;margin:8px 0 4px;border-radius:14px}
 .mk .pm b{display:block;transform:translate(-50%,-50%);color:#fff;font-size:11px;font-weight:900;padding:2px 6px;border-radius:9px;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);white-space:nowrap}.mk .pm em{top:0;transform:translate(-50%,12px)}
 .mk .pd i{display:block;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#E5342A;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}.mk .pd em{top:0;transform:translate(-50%,10px);background:#E5342A;color:#fff}
@@ -678,7 +681,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796101553';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796105698';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -817,18 +820,18 @@ function drawPath(H, p, me, dest) {
   H.clear(); const pts = [[me.lat, me.lon], [dest.lat, dest.lon]]; let prev = [me.lat, me.lon];
   p.legs.forEach((l, i) => { if (!l.fy) return; const a = [l.fy, l.fx], b = [l.ty, l.tx]; pts.push(a, b);
     H.line([prev, a], '#8a94a3', 1, 4); const ln = l.pts && l.pts.length > 1 ? [a, ...l.pts, b] : [a, b]; H.line(ln, '#fff', 0, 11, .95); H.line(ln, legCol(l), 0, 6, 1); if (l.pts) pts.push(...l.pts);
-    H.add(a[0], a[1], `<div class="pm"><b style="background:${legCol(l)}">${esc(l.kind === 'sub' ? lbShort(l.no) : l.no)}</b><em>${esc(l.from)}</em></div>`, null, 5 + i); prev = b; });
+    H.add(a[0], a[1], `<div class="pm"><b style="background:${legCol(l)}">${ic(l.kind)}${esc(l.kind === 'sub' ? lbShort(l.no) : l.no)}</b><em>${esc(l.from)}</em></div>`, null, 5 + i); prev = b; });
   H.line([prev, [dest.lat, dest.lon]], '#8a94a3', 1, 4);
   H.add(me.lat, me.lon, '<div class="me"><i></i></div>', null, 9);
   H.add(dest.lat, dest.lon, `<div class="pd"><i></i><em>${esc(dest.name)}</em></div>`, null, 9);
   H.relayout(); H.bounds(pts);
 }
-/* B안(서이사님 고름): 경로 카드마다 작은 지도 */
+/* B안(서이사님 고름): 경로 카드마다 작은 지도 · 지하철/버스 기호 C안(칩·띠에 기호, 단계 줄 앞 글자 꼬리표) */
 async function pathMaps(P, at, dest) { for (const [i, el] of [...SB().querySelectorAll('.pmini')].entries()) { const H = await pathMapH(el); if (H) drawPath(H, P[i], at, dest); } }
 /* B안(서이사님 고름): 구간 띠 — 탈것마다 색 칸, 아래 단계 */
 function pathB(P) { return P.map((p, i) => `<div class="pB"><div class="t"><b>${p.time}분</b><small>환승 ${p.legs.length - 1}번 · ${(p.dist / 1000).toFixed(1)}km</small><span class="lv">${esc(liveTxt(p))}</span></div>
-  <div class="bar">${p.legs.map(l => `<span style="background:${legCol(l)}">${esc(l.kind === 'sub' ? lbShort(l.no) : l.no)}</span>`).join('')}</div>
-  <ol>${p.legs.map(l => `<li style="--lc:${legCol(l)}"><b>${esc(l.from)}</b> 에서 ${esc(l.kind === 'sub' ? l.no : l.no + '번')} → <b>${esc(l.to)}</b></li>`).join('')}</ol></div>`).join(''); }
+  <div class="bar">${p.legs.map(l => `<span style="background:${legCol(l)}">${ic(l.kind)}${esc(l.kind === 'sub' ? lbShort(l.no) : l.no)}</span>`).join('')}</div>
+  <ol class="syC">${p.legs.map(l => `<li style="--lc:${legCol(l)}"><i class="st2">${ic(l.kind)}${l.kind === 'sub' ? '지하철' : '버스'}</i><b>${esc(l.from)}</b> 에서 ${esc(l.kind === 'sub' ? l.no : l.no + '번')} → <b>${esc(l.to)}</b></li>`).join('')}</ol></div>`).join(''); }
 
 /* ── 서버 ── */
 let api = async (action, payload = {}) => {
