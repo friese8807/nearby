@@ -62,6 +62,24 @@ function trainImg(hex, faceRight) {
   c.setFillColor(Color.white()); [[6, 5], [11, 5], [16, 5]].forEach(([x, y]) => { c.addPath(poly([[x, y], [x + 3.5, y], [x + 3.5, y + 3], [x, y + 3]], 0, 0)); c.fillPath(); });
   return c.getImage();
 }
+/* 버스 모양 (앱 지도와 같게 — 서이사님): 진한 노선 색 버스 + 흰 테두리·그림자. 색은 곧 오는 버스 노선 색 */
+function busImg(hex) {
+  const c = new DrawContext(); c.size = new Size(24, 21); c.opaque = false; c.respectScreenScale = true;
+  const box = (x, y, w, h, dx, dy) => { const p = new Path(); p.move(new Point(x + dx, y + dy)); p.addLine(new Point(x + w + dx, y + dy)); p.addLine(new Point(x + w + dx, y + h + dy)); p.addLine(new Point(x + dx, y + h + dy)); p.closeSubpath(); return p; };
+  const shape = (dx, dy) => [box(3, 3, 18, 12, dx, dy), box(5, 14, 4, 3.5, dx, dy), box(15, 14, 4, 3.5, dx, dy)];
+  const fill = (col, dx, dy) => { c.setFillColor(col); shape(dx, dy).forEach(p => { c.addPath(p); c.fillPath(); }); };
+  const dark = n => Math.round(parseInt(hex.slice(n, n + 2), 16) * 0.75).toString(16).padStart(2, "0");
+  fill(new Color("#000000", 0.28), 0, 1.6);
+  [[-1.3, 0], [1.3, 0], [0, -1.3], [0, 1.3], [-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dy]) => fill(Color.white(), dx, dy));
+  fill(new Color("#" + dark(1) + dark(3) + dark(5)), 0, 0);
+  c.setFillColor(Color.white()); [[5, 5, 4], [10, 5, 4], [15, 5, 4]].forEach(([x, y, w]) => { c.addPath(box(x, y, w, 4, 0, 0)); c.fillPath(); });
+  return c.getImage();
+}
+function stopHead(p, b, size, extra) {   // 정류장 줄: 버스 모양 + 이름 → 방면
+  const r = hstack(p); r.centerAlignContent(); const a = buses(b, 1)[0];
+  const im = r.addImage(busImg(bcHex(a ? a.type : ""))); im.imageSize = new Size(size + 2, size); r.addSpacer(2);
+  txt(r, b.name + (b.dir ? " → " + b.dir.replace(/ 방면$/, "") : "") + (extra || ""), size, C.sub, "s", 0.55); return r;
+}
 /* 노선 띠: 앱과 같은 규칙 — 가운데 이 역, 양쪽 3역, 열차는 이 역 쪽을 향함 */
 /* 노선 띠 (앱 X안과 같게 — 서이사님): 오른쪽 방면으로 가는 열차는 선 위, 왼쪽 방면으로 가는 열차는 역 이름 아래.
    글이 옆 칸과 겹치면 가까운 열차만 글(먼 열차는 모양만) — 높이가 늘 같게 */
@@ -115,7 +133,7 @@ function medA(w, d, big) {
   if (big) {   // 큰 위젯 버스: 정류장 두 곳, 버스마다 칸(번호·분·몇 정거장 전) — 빈 칸 없이
     (d.bus || []).filter(b => buses(b, 1).length).slice(0, 2).forEach((b, k) => {
       if (k) w.addSpacer(8);
-      txt(w, "🚌 " + b.name + (b.dir ? " → " + b.dir.replace(/ 방면$/, "") : "") + " · " + b.dist + "m", 12, C.sub, "s", 0.6); w.addSpacer(3);
+      stopHead(w, b, 12, " · " + b.dist + "m").addSpacer(); w.addSpacer(3);
       const r = hstack(w); const cw = Math.floor((MED_W - 12) / 3);
       buses(b, 3).forEach((a, i) => { if (i) r.addSpacer(6); const c = vstack(r); c.size = new Size(cw, 0); c.backgroundColor = C.soft; c.cornerRadius = 8; c.setPadding(5, 7, 5, 7);
         const t = hstack(c); badge(t, a.no, bcHex(a.type), 11); t.addSpacer(); txt(t, busMin(a), 15, a.min <= 3 ? C.red : C.ink, "h", 0.7);
@@ -126,7 +144,7 @@ function medA(w, d, big) {
   }
   (d.bus || []).filter(b => buses(b, 1).length).slice(0, 2).forEach((b, k) => {   // 정류장 두 곳 (반대편 정류장이 많아서) — 빈 칸 없이
     if (k) w.addSpacer(4);
-    const r = hstack(w); const nm = hstack(r); nm.size = new Size(Math.floor(MED_W * 0.36), 0); txt(nm, "🚌 " + b.name + (b.dir ? " → " + b.dir.replace(/ 방면$/, "") : ""), 11, C.sub, "s", 0.55); nm.addSpacer();
+    const r = hstack(w); const nm = hstack(r); nm.size = new Size(Math.floor(MED_W * 0.36), 0); stopHead(nm, b, 11); nm.addSpacer();
     buses(b, 3).forEach((a, i) => { if (i) r.addSpacer(6); badge(r, a.no, bcHex(a.type), 11); r.addSpacer(3); txt(r, busMin(a), 12.5, a.min <= 3 ? C.red : C.ink, "b"); });
     r.addSpacer();
   });
