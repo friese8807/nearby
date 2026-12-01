@@ -220,20 +220,12 @@ button{touch-action:manipulation}
 .tn.up{bottom:30px}.tn svg{width:26px;height:14px;display:block}.tn.l svg{transform:scaleX(-1)}
 .tn em{font-style:normal;font-size:10.5px;font-weight:800;white-space:nowrap;line-height:1.1;margin-bottom:1px;color:var(--ink);background:color-mix(in srgb,var(--solid) 80%,transparent);border-radius:4px;padding:0 2px}
 .tn .xb{position:absolute;right:-7px;top:9px;background:#E5342A;color:#fff;font-size:9.5px;font-weight:800;border-radius:6px;padding:0 3px;line-height:14px}
-.tn.bus svg{width:20px;height:16px}
-.bstrip{margin-top:4px}.bstrip+.bstrip{border-top:1px dashed var(--line);padding-top:6px}
-.bstrip .bh{display:flex;align-items:center;gap:8px;margin-top:6px}
-.bstrip .bh b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
-.bstrip .bh small{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap}
-.bstrip .strip{padding-top:30px}.bstrip .strip .tl{top:30px}
 
 .lnote{font-size:12.5px;color:var(--muted);margin:8px 0 0;text-align:center;word-break:keep-all}.lnote.warn{color:var(--p-warn-ink);background:var(--p-warn);border-radius:10px;padding:8px 10px}
 .ttr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .ttr>div{background:var(--soft);border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:baseline}
 .ttr small{grid-column:1/3;font-size:12px;color:var(--muted);font-weight:700}
 .ttr b{font-variant-numeric:tabular-nums;font-size:15px}.ttr em{font-style:normal;font-size:12.5px;color:var(--muted)}
-.bstrip .bh b.soon{color:var(--p-stop-ink)}
-.strip.bs .ln>div:not(.me) span{font-size:10.5px;opacity:.75}
 .more{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;font-weight:700}
 .more span{display:flex;align-items:center;gap:6px;cursor:pointer}.more .bn{min-width:0;height:22px;font-size:12px}
 .more .off{color:var(--muted);font-weight:600;cursor:default}.more .off .bn{opacity:.55}
@@ -271,13 +263,27 @@ button{touch-action:manipulation}
 .mk .st em{top:0;transform:translate(-50%,14px)}
 .mk .tr span{display:block;transform:translate(-50%,-50%)}.mk .tr svg{width:26px;height:14px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}.mk .tr.l svg{transform:scaleX(-1)}
 .mk .tr em{top:0;transform:translate(-50%,-30px);background:#16202c;color:#fff}
-.mk .bs{cursor:pointer}.mk .bs span{display:grid;place-items:center;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:8px;background:#4FA43B;color:#4FA43B;box-shadow:0 1px 4px rgba(0,0,0,.3)}.mk .bs svg{width:18px;height:14px;filter:brightness(4)}
+.mk .bs{cursor:pointer}.mk .bs span{display:grid;place-items:center;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:8px;background:#53B332;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}.mk .bs svg{width:18px;height:14px;color:rgba(255,255,255,.95)}
 .mk .bs em{top:0;transform:translate(-50%,16px)}
 .mk .bk2 span,.mk .pk2 span{display:grid;place-items:center;min-width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:11px;background:#2e9b4e;color:#fff;font-size:11.5px;font-weight:900;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .mk .bk2.none span{background:#8a94a3}.mk .bk2.hl span{transform:scale(1.35);box-shadow:0 0 0 5px rgba(46,155,78,.35)}.mk .bk2 em{top:0;transform:translate(-50%,16px)}
 .br2[data-goto],.pr[data-goto]{cursor:pointer}.mk .pk2.hl span{transform:scale(1.35);box-shadow:0 0 0 5px rgba(31,111,178,.35)}.mk .pk2 em{top:0;transform:translate(-50%,16px)}.mk .pk2{cursor:pointer}.mk .pk2 span{background:#6b7684;border-radius:6px}.mk .pk2.pub span{background:#1f6fb2}
 .leaflet-container{font:inherit}.leaflet-control-attribution{font-size:9px}
 @media (prefers-color-scheme:dark){.mapc .leaflet-tile-pane{filter:brightness(.75) contrast(1.1) saturate(.8)}}
+/* 지하철 띠 X안 */
+.strip.sx{padding-top:36px}.strip.sx .tl{top:36px}
+.strip.sx .tl2{position:relative;height:34px}
+.tn.dn{bottom:auto;top:2px;flex-direction:column-reverse}.tn.dn em{margin:1px 0 0}
+.sxh{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:700;position:absolute;left:0;right:0;top:0}.sxh.f{position:static;margin-top:-2px}.sxh b{color:var(--lc)}
+/* 버스 R안 */
+.bR .bn{background:var(--bc)}.bR b.soon{color:var(--p-stop-ink)}
+.bR{padding:8px 0 4px;border-top:1px solid var(--line);cursor:pointer}.bLR .bR:first-child{margin-top:8px}
+.bR .h{display:flex;align-items:baseline;gap:8px}.bR .h b{font-size:17px}.bR .h small{margin-left:auto;font-size:12px;color:var(--muted)}
+.bR .ln{position:relative;display:flex;justify-content:space-around;align-items:center;height:30px;margin:2px 30px 0 4px}
+.bR .ln::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--bc)}
+.bR .ln i{position:relative;width:9px;height:9px;border-radius:50%;background:var(--solid);border:2px solid var(--bc)}.bR .ln i.me{width:15px;height:15px;background:var(--bc)}
+.bR .ln span{position:absolute;top:-1px;transform:translateX(-50%);color:var(--bc)}.bR .ln span svg{width:22px;height:17px;display:block;filter:drop-shadow(0 0 1.5px var(--solid))}
+.bR .ln em{position:absolute;right:-30px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11.5px;font-weight:800}
 /* 시트: 역 상세·버스 노선 */
 .sh h2{margin:0;font-size:20px}
 .sh .hd{margin-bottom:6px}
@@ -645,7 +651,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796090443';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796091219';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -690,34 +696,20 @@ const LINE_COLOR = [[/수인|분당/, '#F5A200'], [/신분당/, '#D4003B'], [/�
   [/(^|\D)6호선/, '#CD7C2F'], [/(^|\D)7호선/, '#747F00'], [/(^|\D)8호선/, '#E6186C'], [/(^|\D)9호선/, '#BDB092']];
 const lcOf = n => (LINE_COLOR.find(([r]) => r.test(n || '')) || [0, '#888'])[1];
 const lbShort = n => /^\d호선$/.test(n) ? n[0] : n;
-const BUS_COLOR = { 간선: '#3D5BAB', 지선: '#4FA43B', 광역: '#E60012', 직행: '#E60012', 고속: '#E60012', 마을: '#7AB929', 순환: '#E5A40A', 공항: '#0090D2', 일반: '#1F9E8F', 좌석: '#1F9E8F', 급행: '#E60012' };
-const bcOf = t => BUS_COLOR[t] || '#5b7a8c';
+/* 버스 색: 서울시·경기도 공식 노선 색 (서이사님: 버스 색에 맞게) — 마을버스는 서울 초록·경기 주황 */
+const BUS_COLOR = { 간선: '#0068B7', 지선: '#53B332', 광역: '#E60012', 직행: '#E60012', 고속: '#E60012', 급행: '#E60012', 마을: '#53B332', 순환: '#F2B70A', 공항: '#00A0E9', 일반: '#33A06F', 좌석: '#0068B7', 인천: '#7EB0E1', 경기: '#33A06F', 공용: '#8a94a3' };
+const bcOf = (t, src) => t === '마을' && src && src !== 'seoul' ? '#F59A1B' : BUS_COLOR[t] || '#5b7a8c';
 const busMin = a => a.off ? a.off : a.min <= 1 ? '곧 도착' : a.min + '분';
 const busLeft = a => a.left ? a.left + '정거장 전' : '';
 const distW = m => m < 1000 ? `${Math.round(m / 10) * 10}m` : `${(m / 1000).toFixed(1)}km`;
 const walk = m => `걸어서 ${Math.max(1, Math.round(m / 67))}분`;
 
 /* 노선 띠: 서버가 준 기준역 양쪽 3역(st) + 열차 자리(tr: x 칸, goR 오른쪽으로 가는지). 글은 서울시 안내문을 줄인 것 그대로 */
-function strip(ln) {
-  if (!ln.st) return '';
-  const n = ln.st.length, W = (n - 1) / 2, placed = []; let lift = false;
-  const tr = (ln.tr || []).map(o => ({ ...o, x: Math.max(-W - .1, Math.min(W + .1, o.x)) })).map(o => { const up = placed.some(x => Math.abs(x - o.x) < 1.6); if (up) lift = true; else placed.push(o.x);
-    return `<span class="tn${o.goR ? '' : ' l'}${up ? ' up' : ''}" style="left:${((o.x + W + .5) / n * 100).toFixed(2)}%"><em>${esc(o.lbl)}</em>${o.exp ? '<b class="xb">급</b>' : ''}${TRAIN_SVG}</span>`; }).join('');
-  return `<div class="strip${lift ? ' up2' : ''}" style="--lc:${lcOf(ln.n)}"><div class="tl">${tr}</div><div class="ln">${ln.st.map((s, k) => s
-      ? `<div class="${k === W ? 'me' : ''}"><i></i><span>${esc(s.length > 5 && k !== W ? s.slice(0, 4) + '…' : s)}</span></div>` : '<div class="e"></div>').join('')}</div>
-    <div class="ends"><span>‹ <b>${esc(ln.ends[0])}</b>${/순환$/.test(ln.ends[0]) ? '' : ' 방면'}</span><span><b>${esc(ln.ends[1])}</b>${/순환$/.test(ln.ends[1]) ? '' : ' 방면'} ›</span></div></div>`;
-}
 /* 실시간이 없는 노선(부산 등 시간표)·정보 없는 노선 */
 function ttRows(ln) {
   if (ln.none) return '<p class="lnote">실시간 정보가 없는 노선이에요</p>';
   if (!ln.tt) return '';
   return `<div class="ttr">${(ln.dirs || []).map(d => `<div><small>${esc(d.dir)}행 방면</small>${d.arr.map(a => `<b>${esc(a.at)}</b><em>${esc(a.lbl)}</em>`).join('') || '<em>운행 끝</em>'}</div>`).join('')}</div><p class="lnote">시간표 기준 (이 지역은 실시간 위치를 주지 않아요)</p>`;
-}
-/* 버스 띠: 이 정류장(오른쪽 끝) 앞 정거장들 + 지금 오는 버스 1·2번째 */
-function busStrip(a) {
-  const n = 6, tr = (a.pos || []).filter(p => p.left != null).map(p => { const k = Math.max(-.35, n - 1 - p.left);   // 칸 수를 고정(5정거장 전까지) — 새로 고칠 때 모양이 흔들리지 않게, 더 먼 버스는 왼쪽 끝
-    return `<span class="tn bus" style="left:${((k + .5) / n * 100).toFixed(2)}%"><em>${p.left ? (p.min <= 1 ? '곧' : p.min + '분') : '도착'}</em>${BUS_SVG}</span>`; }).join('');
-  return `<div class="strip bs" style="--lc:${bcOf(a.type)}"><div class="tl">${tr}</div><div class="ln">${Array.from({ length: n }, (_, k) => `<div class="${k === n - 1 ? 'me' : ''}"><i></i><span>${k === n - 1 ? '여기' : n - 1 - k + '전'}</span></div>`).join('')}</div></div>`;
 }
 
 /* ── 예시 자료: 서버 near 응답 그대로 (local-trip tests/nearby.test.cjs 의 가짜 자료로 만든 것, 평일 아침 마곡나루역 근처) ── */
@@ -782,14 +774,32 @@ const starB = k => `<button type="button" class="star${isFav(k) ? ' on' : ''}" d
 const stHead = s => `<div class="hd"><span class="ic">${ic('sub')}</span><div class="gr"><div class="nm">${esc(s.name)}역</div><div class="sub">${s.lines.map(l => `<span class="lb" style="--lc:${lcOf(l.n)}">${esc(lbShort(l.n))}</span>`).join(' ')} <span class="dist">${distW(s.dist)} · ${walk(s.dist)}</span></div></div>${starB('st:' + s.name)}</div>`;
 const bsHead = b => `<div class="hd"><span class="ic">${ic('bus')}</span><div class="gr"><div class="nm">${esc(b.name)}</div><div class="sub">${[b.dir, `<span class="dist">${distW(b.dist)}${b.ars ? ' · ' + esc(b.ars) : ''}</span>`].filter(Boolean).join(' · ')}</div></div>${starB('bs:' + b.id)}</div>`;
 const busTags = a => `${a.low ? '<i class="tagx">저상</i>' : ''}${a.crowd ? `<i class="tagx crowd">${esc(a.crowd)}</i>` : ''}${a.seat != null ? `<i class="tagx">${a.seat}석</i>` : ''}${a.last ? '<i class="tagx last">막차</i>' : ''}`;
+/* ── 지하철 노선 띠 (X안: 오른쪽으로 가는 열차는 선 위, 왼쪽으로 가는 열차는 역 이름 아래 — 서이사님 고름) ── */
+const trHtml = (o, n, W, cls, lbl) => `<span class="tn${o.goR ? '' : ' l'}${cls}" style="left:${((o.x + W + .5) / n * 100).toFixed(2)}%">${lbl ? `<em>${esc(o.lbl)}</em>` : ''}${o.exp ? '<b class="xb">급</b>' : ''}${TRAIN_SVG}</span>`;
+const clampX = (ln, W) => (ln.tr || []).map(o => ({ ...o, x: Math.max(-W - .1, Math.min(W + .1, o.x)) }));
+const nameCells = (ln, W) => ln.st.map((s, k) => s ? `<div class="${k === W ? 'me' : ''}"><i></i><span>${esc(s.length > 5 && k !== W ? s.slice(0, 4) + '…' : s)}</span></div>` : '<div class="e"></div>').join('');
+/* 글이 겹치면 가까운 열차만 글, 먼 열차는 열차 모양만 (높이가 늘 같게) */
+function labelled(list) { const placed = []; return list.sort((p, q) => Math.abs(p.x) - Math.abs(q.x)).map(o => { const ok = !placed.some(x => Math.abs(x - o.x) < 1.6); if (ok) placed.push(o.x); return { o, lbl: ok }; }); }
+function stripX(ln) {
+  if (!ln.st) return '';
+  const n = ln.st.length, W = (n - 1) / 2, T = clampX(ln, W);
+  const up = labelled(T.filter(o => o.goR)).map(({ o, lbl }) => trHtml(o, n, W, '', lbl)).join(''), dn = labelled(T.filter(o => !o.goR)).map(({ o, lbl }) => trHtml(o, n, W, ' dn', lbl)).join('');
+  return `<div class="strip sx" style="--lc:${lcOf(ln.n)}"><div class="sxh"><span></span><span><b>${esc(ln.ends[1])}</b>${/순환$/.test(ln.ends[1]) ? '' : ' 방면'} →</span></div><div class="tl">${up}</div>
+    <div class="ln">${nameCells(ln, W)}</div><div class="tl2">${dn}</div><div class="sxh f"><span>← <b>${esc(ln.ends[0])}</b>${/순환$/.test(ln.ends[0]) ? '' : ' 방면'}</span><span></span></div></div>`;
+}
+const dirName = d => d + (/순환$/.test(d) ? '' : ' 방면');
+const lineDraw = ln => stripX(ln) + ttRows(ln);
 function stCard(s) {
   const one = s.lines.length === 1;
-  return `<div class="card" data-st="${esc(s.name)}">${stHead(s)}${s.lines.map(ln => `${one ? '' : `<div class="lrow"><div class="lt"><span class="lb" style="--lc:${lcOf(ln.n)}">${esc(ln.n)}</span></div></div>`}${strip(ln)}${ttRows(ln)}`).join('')}${s.nokey ? '<p class="lnote">서버에 지하철 실시간 키가 없어요</p>' : ''}</div>`;
+  return `<div class="card" data-st="${esc(s.name)}">${stHead(s)}${s.lines.map(ln => `${one ? '' : `<div class="lrow"><div class="lt"><span class="lb" style="--lc:${lcOf(ln.n)}">${esc(ln.n)}</span></div></div>`}${lineDraw(ln)}`).join('')}${s.nokey ? '<p class="lnote">서버에 지하철 실시간 키가 없어요</p>' : ''}</div>`;
 }
+/* ── 버스 (R안: 노선 색 선 위에 오는 버스, 끝 '여기' — 서이사님 고름) ── */
+function busRowR(a, b) { const c = bcOf(a.type, b.src), n = 6, P = (a.pos || []).filter(p => p.left != null);
+  return `<div class="bR" data-rt="${esc(a.rid)}" data-bs="${esc(b.id)}" style="--bc:${c}"><div class="h"><span class="bn">${esc(a.no)}</span><b class="${a.min <= 3 ? 'soon' : ''}">${busMin(a)}</b><small>${esc(busLeft(a))}</small></div>
+    <div class="ln">${Array.from({ length: n }, (_, k) => `<i class="${k === n - 1 ? 'me' : ''}"></i>`).join('')}${P.map(p => { const k = Math.max(-.2, n - 1 - p.left); return `<span style="left:${((k + .5) / n * 100).toFixed(1)}%">${BUS_SVG}</span>`; }).join('')}<em>여기</em></div></div>`; }
 function bsCard(b) {
   const on = b.arr.filter(a => !a.off), off = b.arr.filter(a => a.off);
-  return `<div class="card">${bsHead(b)}${on.slice(0, 3).map(a => `<div class="bstrip" data-rt="${esc(a.rid)}" data-bs="${esc(b.id)}"><div class="bh"><span class="bn" style="--bc:${bcOf(a.type)}">${esc(a.no)}</span><b class="${a.min <= 3 ? 'soon' : ''}">${busMin(a)}</b>${busTags(a)}<small>${esc([busLeft(a), a.next ? `다음 ${a.next}분` : ''].filter(Boolean).join(' · '))}</small></div>${busStrip(a)}</div>`).join('')}
-    ${on.length > 3 || off.length ? `<div class="more">${on.slice(3).map(a => `<span data-rt="${esc(a.rid)}" data-bs="${esc(b.id)}"><b class="bn" style="--bc:${bcOf(a.type)}">${esc(a.no)}</b>${busMin(a)}</span>`).join('')}${off.map(a => `<span class="off"><b class="bn" style="--bc:${bcOf(a.type)}">${esc(a.no)}</b>${esc(a.off)}</span>`).join('')}</div>` : ''}
+  return `<div class="card">${bsHead(b)}<div class="bLR">${on.slice(0, 4).map(a => busRowR(a, b)).join('')}</div>${on.length > 4 || off.length ? `<div class="more">${on.slice(4).map(a => `<span data-rt="${esc(a.rid)}" data-bs="${esc(b.id)}"><b class="bn" style="--bc:${bcOf(a.type, b.src)}">${esc(a.no)}</b>${busMin(a)}</span>`).join('')}${off.map(a => `<span class="off"><b class="bn" style="--bc:${bcOf(a.type, b.src)}">${esc(a.no)}</b>${esc(a.off)}</span>`).join('')}</div>` : ''}
     ${b.err ? `<p class="lnote">도착 정보를 받지 못했어요 (${esc(b.err)})</p>` : !b.arr.length ? '<p class="lnote">지금 오는 버스가 없어요</p>' : ''}</div>`;
 }
 
@@ -866,7 +876,7 @@ async function drawMap(el) {
     st.lines.forEach(ln => (ln.tr || []).forEach(t => { if (t.lat == null || t.at === st.name) return;
       H.add(t.lat, t.lon, `<div class="tr${t.goR ? '' : ' l'}"><span style="color:${lcOf(ln.n)}">${TRAIN_SVG}</span><em>${esc(t.lbl)}</em></div>`, () => openStation(st.name), 5); })); });   // 열차를 눌러도 그 열차가 오는 역 상세
   (d.bus || []).forEach(b => { if (b.lat == null) return; pts.push([b.lat, b.lon]); const a = (b.arr || []).find(x => !x.off);
-    H.add(b.lat, b.lon, `<div class="bs"><span>${BUS_SVG}</span><em>${a ? `${esc(a.no)} ${busMin(a)}` : esc(b.name)}</em></div>`, a ? () => openRoute(a.rid, b.id) : null, 4); });
+    H.add(b.lat, b.lon, `<div class="bs"><span style="background:${a ? bcOf(a.type, b.src) : '#8a94a3'}">${BUS_SVG}</span><em>${a ? `${esc(a.no)} ${busMin(a)}` : esc(b.name)}</em></div>`, a ? () => openRoute(a.rid, b.id) : null, 4); });
   ((d.bike || {}).list || []).forEach(x => { if (x.lat != null) H.add(x.lat, x.lon, `<div class="bk2${x.bikes ? '' : ' none'}${S.focus === x.name ? ' hl' : ''}"><span>${x.bikes}</span>${S.focus === x.name ? `<em>${esc(x.name)}</em>` : ''}</div>`, null, S.focus === x.name ? 8 : 1); });
   ((d.park || {}).list || []).forEach(x => { if (x.lat != null) H.add(x.lat, x.lon, `<div class="pk2${x.se === '공영' ? ' pub' : ''}${S.focus === x.name ? ' hl' : ''}"><span>P</span>${S.focus === x.name ? `<em>${esc(x.name)}</em>` : ''}</div>`, () => window.open(`https://map.kakao.com/link/to/${encodeURIComponent(x.name)},${x.lat},${x.lon}`, '_blank'), S.focus === x.name ? 8 : 1); });
   if (MAP._fit && nbFar(MAP._fit, d.me)) MAP._fit = 0;   // 다른 곳으로 옮겼으면 다시 맞춤
@@ -921,7 +931,7 @@ const sheet = AppKit.sheet('#sheet');
 const SB = () => document.getElementById('sheetBody');
 function openStation(name) {
   const s = (S.data?.subway || []).find(x => x.name === name); if (!s) return;
-  SB().innerHTML = `${stHead(s)}${s.lines.map(ln => `<div class="sec"><span class="lb" style="--lc:${lcOf(ln.n)}">${esc(ln.n)}</span></div>${strip(ln)}${ln.tt || ln.none ? ttRows(ln) : `
+  SB().innerHTML = `${stHead(s)}${s.lines.map(ln => `<div class="sec"><span class="lb" style="--lc:${lcOf(ln.n)}">${esc(ln.n)}</span></div>${stripX(ln)}${ln.tt || ln.none ? ttRows(ln) : `
     <div class="lvl">${(ln.dirs || []).map(d => `<h4>${esc(d.dir)}${/순환$/.test(d.dir) ? '' : ' 방면'}</h4>${d.arr.map(a => `<div class="lv"><b style="color:${lcOf(ln.n)}">${esc(a.lbl)}</b><span>${esc(a.term)}행${a.exp ? ' <i class="tagx ex">급행</i>' : ''}${a.last ? ' <i class="tagx last">막차</i>' : ''}</span><small>지금 ${esc(a.at)}</small></div>`).join('') || '<div class="lv none">지금 오는 열차 정보가 없어요</div>'}`).join('')}</div>`}`).join('')}
     ${s.lines.length > 1 ? '<div id="xfer"><div class="sec">갈아타는 길</div><p class="lnote">불러오는 중…</p></div>' : ''}
     <p class="diag">${s.region === '수도권' ? '서울시 실시간 도착 정보' : '국토교통부 지하철 시간표'} · ${esc(S.data.at || '')} 기준</p>`;
@@ -942,7 +952,7 @@ async function loadXfer(name) {
 }
 async function openRoute(rid, bid) {
   const b = (S.data?.bus || []).find(x => x.id === bid), r = b && b.arr.find(a => a.rid === rid); if (!r) return;
-  const head = sub => `<div class="hd"><span class="bn" style="--bc:${bcOf(r.type)}">${esc(r.no)}</span><div class="gr"><div class="nm">${esc(b.name)}</div><div class="sub">${esc(sub)}</div></div></div>`;
+  const head = sub => `<div class="hd"><span class="bn" style="--bc:${bcOf(r.type, b.src)}">${esc(r.no)}</span><div class="gr"><div class="nm">${esc(b.name)}</div><div class="sub">${esc(sub)}</div></div></div>`;
   SB().innerHTML = head([b.dir, busMin(r)].filter(Boolean).join(' · ')) + '<div class="ak-empty">버스 위치를 받는 중…</div>';
   sheet.open();
   let R; try { R = await api('route', { src: b.src || S.data.src, rid, stop: b.id, ord: r.ord, name: b.name, city: b.city }); } catch (e) { R = { err: e.message }; }
@@ -950,7 +960,7 @@ async function openRoute(rid, bid) {
   if (!R.stops) { SB().querySelector('.ak-empty').textContent = '노선 정보를 받지 못했어요' + (R.err ? ` (${R.err})` : ''); return; }
   const at = {}; R.buses.forEach(x => (at[x.at] = at[x.at] || []).push(x));
   SB().innerHTML = head(`${R.from} ↔ ${R.to} · ${busMin(r)}${r.left ? ' · ' + busLeft(r) : ''}`) + (R.err ? `<p class="lnote warn">${esc(R.err)}</p>` : '') + `
-    <div class="vline" style="--lc:${bcOf(r.type)}">${R.more[0] ? '<div class="st cut"><span>⋮</span></div>' : ''}${R.stops.map((s, k) => `<div class="st${k === R.me ? ' me' : ''}${k > R.me && R.me >= 0 ? ' past' : ''}"><i></i><span>${esc(s)}</span>${(at[k] || []).map(x => `<span class="bz">${BUS_SVG}${k < R.me ? `${R.me - k}정거장 전` : k === R.me ? '도착' : '지나감'}${x.low ? ' <small>저상</small>' : ''}${x.crowd ? ` <small>${esc(x.crowd)}</small>` : ''}</span>`).join('')}</div>`).join('')}${R.more[1] ? '<div class="st cut"><span>⋮</span></div>' : ''}</div>`;
+    <div class="vline" style="--lc:${bcOf(r.type, b.src)}">${R.more[0] ? '<div class="st cut"><span>⋮</span></div>' : ''}${R.stops.map((s, k) => `<div class="st${k === R.me ? ' me' : ''}${k > R.me && R.me >= 0 ? ' past' : ''}"><i></i><span>${esc(s)}</span>${(at[k] || []).map(x => `<span class="bz">${BUS_SVG}${k < R.me ? `${R.me - k}정거장 전` : k === R.me ? '도착' : '지나감'}${x.low ? ' <small>저상</small>' : ''}${x.crowd ? ` <small>${esc(x.crowd)}</small>` : ''}</span>`).join('')}</div>`).join('')}${R.more[1] ? '<div class="st cut"><span>⋮</span></div>' : ''}</div>`;
   const me = SB().querySelector('.st.me'); if (me && me.offsetTop > SB().clientHeight * .7) SB().scrollTop = me.offsetTop - SB().clientHeight / 2;
 }
 
