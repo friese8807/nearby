@@ -241,6 +241,18 @@ button{touch-action:manipulation}
 .dg b{color:var(--p-go-ink)}.dg .no b,.dg .no span{color:var(--p-stop-ink)}
 .dg small{grid-column:2;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
 .vline .st.cut{min-height:26px;color:var(--muted)}.vline .st.cut::before{background:repeating-linear-gradient(var(--lc) 0 4px,transparent 4px 8px)}
+/* 기차·주차장·따릉이 */
+.pr,.br2{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;min-width:0}
+.pr:first-of-type,.br2:first-of-type{margin-top:8px}
+.pr .w,.br2 .w{flex:1;min-width:0;display:flex;flex-direction:column}
+.pr .w b,.br2 .w b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr .w small,.br2 .w small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk{flex:none;width:38px;text-align:center;font-size:11.5px;font-weight:800;border-radius:8px;padding:4px 0;background:var(--chip);color:var(--chip-ink)}.pk.pub{background:#1f6fb2;color:#fff}
+.bk{flex:none;font-size:22px;font-weight:900;color:#2e9b4e;font-variant-numeric:tabular-nums}.bk small{font-size:12px;margin-left:1px}.bk.none{color:var(--muted)}
+.sumc{display:flex;gap:8px;margin:10px -2px 2px;padding:0 2px 4px}
+.sumc .sc{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--solid);color:var(--ink);border-radius:14px;padding:9px 12px;font:inherit;cursor:pointer;max-width:220px;text-align:left}
+.sumc .sc svg{width:22px;height:22px;color:var(--accent);flex:none}.sumc .sc span{min-width:0;display:flex;flex-direction:column}
+.sumc .sc b{font-size:14px;white-space:nowrap}.sumc .sc small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 시트: 역 상세·버스 노선 */
 .sh h2{margin:0;font-size:20px}
 .sh .hd{margin-bottom:6px}
@@ -607,7 +619,7 @@ const AppKit = (() => {
 })();
 </script>
 <script>
-const BUILD = '1796028566';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796087614';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -636,6 +648,8 @@ const P = {
   star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.9z"/>',
   gps: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/>',
   widget: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/>',
+  park: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M9.5 17V7.5h3.2a3 3 0 0 1 0 6H9.5"/>',
+  bike: '<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l-1.5-3H6.5M15 9l-1-3h2.5"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 };
 const ic = k => `<svg class="ak-ic" viewBox="0 0 24 24">${P[k]}</svg>`;
@@ -682,6 +696,10 @@ function busStrip(a) {
 
 /* ── 예시 자료: 서버 near 응답 그대로 (local-trip tests/nearby.test.cjs 의 가짜 자료로 만든 것, 평일 아침 마곡나루역 근처) ── */
 const DEMO = {"at":"08:12:30","place":"마곡나루역 근처","src":"seoul","subway":[{"name":"마곡나루","dist":114,"region":"수도권","lines":[{"n":"공항철도","sid":"1065","st":["공덕","홍대입구","디지털미디어시티","마곡나루","김포공항","계양","검암"],"ends":["서울","인천공항2터미널"],"tr":[{"x":1,"lbl":"4분","exp":false,"goR":false},{"x":-2,"lbl":"2전역","exp":false,"goR":true},{"x":3,"lbl":"3전역","exp":false,"goR":false},{"x":-3.3,"lbl":"4전역","exp":false,"goR":true}],"dirs":[{"dir":"서울","arr":[{"lbl":"4분","term":"서울역","at":"김포공항","exp":false,"last":false},{"lbl":"3전역","term":"서울역","at":"검암","exp":false,"last":false}]},{"dir":"인천공항2터미널","arr":[{"lbl":"2전역","term":"인천공항2터미널","at":"홍대입구","exp":false,"last":false},{"lbl":"4전역","term":"인천공항2터미널","at":"서울","exp":false,"last":false}]}]},{"n":"9호선","sid":"1009","st":["김포공항","공항시장","신방화","마곡나루","양천향교","가양","증미"],"ends":["개화","중앙보훈병원"],"tr":[{"x":0,"lbl":"진입","exp":false,"goR":false},{"x":-0.5,"lbl":"전역 출발","exp":false,"goR":true},{"x":3,"lbl":"3전역","exp":false,"goR":false},{"x":-3,"lbl":"3전역","exp":true,"goR":true}],"dirs":[{"dir":"개화","arr":[{"lbl":"진입","term":"개화","at":"마곡나루","exp":false,"last":false},{"lbl":"3전역","term":"개화","at":"증미","exp":false,"last":false}]},{"dir":"중앙보훈병원","arr":[{"lbl":"전역 출발","term":"중앙보훈병원","at":"신방화","exp":false,"last":false},{"lbl":"3전역","term":"중앙보훈병원","at":"김포공항","exp":true,"last":false}]}]}]},{"name":"신방화","dist":937,"region":"수도권","lines":[{"n":"9호선","sid":"1009","st":["개화","김포공항","공항시장","신방화","마곡나루","양천향교","가양"],"ends":["개화","중앙보훈병원"],"tr":[],"dirs":[{"dir":"개화","arr":[]},{"dir":"중앙보훈병원","arr":[]}]}]}],"bus":[{"src":"seoul","id":"16187","sid":"115000001","name":"마곡나루역","ars":"16187","dist":92,"dir":"발산역 방면","arr":[{"no":"6642","type":"지선","rid":"R6642","ord":23,"to":"양천차고지","low":true,"last":false,"min":2,"left":1,"pos":[{"left":1,"min":2},{"left":6,"min":13}],"next":13},{"no":"601","type":"간선","rid":"R601","ord":12,"to":"혜화동","low":false,"last":false,"min":6,"left":3,"pos":[{"left":3,"min":6},{"left":9,"min":18}],"next":18},{"no":"강서05-1","type":"마을","rid":"R05","ord":7,"to":"","low":false,"last":false,"min":9,"left":4,"pos":[{"left":4,"min":9}]},{"no":"6712","type":"지선","rid":"R6712","ord":5,"to":"","low":false,"last":false,"off":"출발대기","pos":[]}]},{"src":"seoul","id":"16188","sid":"115000002","name":"마곡나루역","ars":"16188","dist":140,"dir":"공항시장역 방면","arr":[{"no":"6642","type":"지선","rid":"R6642","ord":40,"to":"","low":false,"last":false,"min":1,"left":0,"pos":[{"left":0,"min":1},{"left":7,"min":16}],"next":16}]},{"src":"seoul","id":"16412","sid":"115000003","name":"마곡엠밸리7단지","ars":"16412","dist":330,"dir":"가양역 방면","arr":[{"no":"6712","type":"지선","rid":"R6712","ord":9,"to":"","low":false,"last":false,"min":4,"left":2,"pos":[{"left":2,"min":4},{"left":5,"min":12}],"next":12}]}]};
+DEMO.park = { list: [{ name: '마곡나루역 공영주차장', dist: 120, se: '공영', fee: '유료', bt: 30, bc: 1000, at: 10, ac: 300, open: ['00:00', '23:59'], cap: 120, addr: '서울 강서구 마곡동' },
+  { name: '서울식물원 주차장', dist: 480, se: '공영', fee: '유료', bt: 5, bc: 200, at: 5, ac: 200, open: ['09:00', '21:00'], cap: 320, addr: '서울 강서구 마곡동' },
+  { name: '마곡엠밸리7단지 부설', dist: 650, se: '민영', fee: '무료', bt: 0, bc: 0, at: 0, ac: 0, open: ['00:00', '23:59'], cap: 40, addr: '서울 강서구' }] };
+DEMO.bike = { list: [{ name: '마곡나루역 2번출구', dist: 90, bikes: 7, racks: 15 }, { name: '마곡나루역 5번출구', dist: 160, bikes: 0, racks: 10 }, { name: '서울식물원 정문', dist: 420, bikes: 12, racks: 20 }] };
 const ROUTE_DEMO = { from: '개화역', to: '혜화동', more: [true, true], me: 7, stops: ['개화역', '방화동', '공항시장', '신방화역', '마곡역', '서울식물원', '마곡엠밸리', '마곡나루역', '양천향교역', '가양역', '증미역', '등촌역'],
   buses: [{ at: 6, plate: '서울74사1234', low: true }, { at: 1, plate: '서울74사5678' }] };
 
@@ -744,11 +762,38 @@ function bsCard(b) {
     ${b.err ? `<p class="lnote">도착 정보를 받지 못했어요 (${esc(b.err)})</p>` : !b.arr.length ? '<p class="lnote">지금 오는 버스가 없어요</p>' : ''}</div>`;
 }
 
+/* ── 기차·주차장·따릉이 카드 ── */
+const won = n => n ? n.toLocaleString('ko-KR') + '원' : '';
+function parkCard(p) {
+  if (!p || !p.list) return '';
+  if (p.building) return '<div class="card"><p class="lnote">주차장 자료를 준비하는 중이에요 (처음 한 번, 1분쯤)</p></div>';
+  if (!p.list.length) return '';
+  const fee = x => x.fee === '무료' || (!x.bc && !x.ac) ? '무료' : `${x.bt}분 ${won(x.bc)}${x.at ? ` · ${x.at}분당 ${won(x.ac)}` : ''}`;
+  const hrs = x => x.open && x.open[0] ? (x.open[0] === '00:00' && /^23:59|^24:00/.test(x.open[1]) ? '24시간' : `${x.open[0]}~${x.open[1]}`) : '';
+  return `<div class="card"><div class="hd"><span class="ic">${ic('park')}</span><div class="gr"><div class="nm">주차장</div><div class="sub"><span class="dist">${p.list.length}곳 · 가까운 순</span></div></div></div>
+    ${p.list.map(x => `<a class="pr" href="https://map.kakao.com/link/to/${encodeURIComponent(x.name)},${x.lat || ''},${x.lon || ''}" target="_blank" rel="noopener"><span class="pk ${x.se === '공영' ? 'pub' : ''}">${esc(x.se || '')}</span><div class="w"><b>${esc(x.name)}</b><small>${esc([fee(x), hrs(x), x.cap ? x.cap + '면' : ''].filter(Boolean).join(' · '))}</small></div><span class="dist">${distW(x.dist)}</span></a>`).join('')}</div>`;
+}
+function bikeCard(b) {
+  if (!b) return '';
+  if (b.err) return `<div class="card"><p class="lnote">따릉이: ${esc(b.err)}</p></div>`;
+  if (!b.list.length) return '';
+  return `<div class="card"><div class="hd"><span class="ic">${ic('bike')}</span><div class="gr"><div class="nm">따릉이</div><div class="sub"><span class="dist">${b.list.length}곳 · 빌릴 수 있는 자전거</span></div></div></div>
+    ${b.list.map(x => `<div class="br2"><div class="w"><b>${esc(x.name)}</b><small>${distW(x.dist)} · 거치대 ${x.racks}</small></div><span class="bk ${x.bikes ? '' : 'none'}">${x.bikes}<small>대</small></span></div>`).join('')}</div>`;
+}
+/* 위쪽 요약 칩(C안) — 누르면 시트에 자세히 */
+function sumChips(d) {
+  const p = d.park && d.park.list && d.park.list[0], b = d.bike && d.bike.list && d.bike.list.find(x => x.bikes);
+  const c = [p && `<button type="button" class="sc" data-more="park">${ic('park')}<span><b>${p.fee === '무료' ? '무료' : won(p.bc) + '/' + p.bt + '분'}</b><small>${esc(p.name)}</small></span></button>`,
+    b && `<button type="button" class="sc" data-more="bike">${ic('bike')}<span><b>따릉이 ${b.bikes}대</b><small>${esc(b.name)}</small></span></button>`].filter(Boolean);
+  return c.length ? `<div class="sumc ak-hscroll" data-noswipe>${c.join('')}</div>` : '';
+}
 function renderNear(sc) {
   const d = S.data; if (!d) { sc.innerHTML = '<div class="ak-empty">내 주변을 찾고 있어요…</div>'; return; }
   const k = S.kind, subs = k === 'bus' ? [] : d.subway || [], stops = k === 'sub' ? [] : d.bus || [];
-  let h = `<div class="seg">${[['all', '전체'], ['sub', '지하철'], ['bus', '버스']].map(([v, t]) => `<button type="button" data-kind="${v}" class="${k === v ? 'on' : ''}">${t}</button>`).join('')}<span class="sp"></span><button type="button" class="loc" data-go="set">${ic('gps')}${distW(LS.get('radius', 700))} 안</button></div>`;
+  const kinds = [['all', '전체'], ['sub', '지하철'], ['bus', '버스']];
+  let h = `<div class="seg">${kinds.map(([v, t]) => `<button type="button" data-kind="${v}" class="${k === v ? 'on' : ''}">${t}</button>`).join('')}<span class="sp"></span><button type="button" class="loc" data-go="set">${ic('gps')}${distW(LS.get('radius', 700))} 안</button></div>`;
   if (d.err) h += `<p class="lnote warn">${esc(d.err)}</p>`;
+  h += sumChips(d);
   if (subs.length) h += `<div class="sec">지하철 <em>${subs.length}곳 · 가까운 순</em></div>` + subs.map(stCard).join('');
   if (stops.length) h += `<div class="sec">버스 정류장 <em>${stops.length}곳 · 가까운 순</em></div>` + stops.map(bsCard).join('');
   if (!subs.length && !stops.length) h += `<div class="ak-empty">${distW(LS.get('radius', 700))} 안에 ${k === 'sub' ? '역이' : k === 'bus' ? '정류장이' : '역·정류장이'} 없어요<br><button type="button" data-go="set">범위 넓히기</button></div>`;
@@ -815,6 +860,7 @@ document.addEventListener('click', async e => {
   if (t.closest('#refresh')) return refresh();
   const st = t.closest('[data-star]'); if (st) { const k = st.dataset.star, f = favs().slice(), i = f.indexOf(k); i < 0 ? f.push(k) : f.splice(i, 1); S.fav = f; LS.set('fav', f); st.classList.toggle('on', i < 0); AppKit.toast(i < 0 ? '즐겨찾기에 넣었어요' : '즐겨찾기에서 뺐어요'); return; }
   const kd = t.closest('[data-kind]'); if (kd) { S.kind = kd.dataset.kind; LS.set('kind', S.kind); return tabs.redraw(); }
+  const mo = t.closest('[data-more]'); if (mo) { SB().innerHTML = ({ park: parkCard, bike: bikeCard }[mo.dataset.more])(S.data[mo.dataset.more]); sheet.open(); return; }
   const go = t.closest('[data-go]'); if (go) return tabs.go(go.dataset.go);
   const rt = t.closest('[data-rt]'); if (rt) return openRoute(rt.dataset.rt, rt.dataset.bs);
   const sn = t.closest('[data-st]'); if (sn && !t.closest('.ak-sheet')) return openStation(sn.dataset.st);
