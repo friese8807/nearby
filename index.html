@@ -284,6 +284,7 @@ button{touch-action:manipulation}
 .bR .ln span{position:absolute;top:-1px;transform:translateX(-50%);color:var(--bc)}.bR .ln span svg{width:22px;height:17px;display:block;filter:drop-shadow(0 0 1.5px var(--solid))}
 .bR .ln em{position:absolute;right:-30px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11.5px;font-weight:800}
 /* 버스 노선 화면 (A안) */
+.stopsh .bLR .bR:first-child{margin-top:12px}
 .rh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;background:var(--solid);padding:2px 0 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .rh .bn.big{background:var(--bc);font-size:17px;height:34px;min-width:64px;border-radius:10px}
 .rh .gr{flex:1;min-width:0}.rh .t{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rh .s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -654,7 +655,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796092466';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796092742';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -800,9 +801,9 @@ function stCard(s) {
 function busRowR(a, b) { const c = bcOf(a.type, b.src), n = 6, P = (a.pos || []).filter(p => p.left != null);
   return `<div class="bR" data-rt="${esc(a.rid)}" data-bs="${esc(b.id)}" style="--bc:${c}"><div class="h"><span class="bn">${esc(a.no)}</span><b class="${a.min <= 3 ? 'soon' : ''}">${busMin(a)}</b><small>${esc(busLeft(a))}</small></div>
     <div class="ln">${Array.from({ length: n }, (_, k) => `<i class="${k === n - 1 ? 'me' : ''}"></i>`).join('')}${P.map(p => { const k = Math.max(-.2, n - 1 - p.left); return `<span style="left:${((k + .5) / n * 100).toFixed(1)}%">${BUS_SVG}</span>`; }).join('')}<em>여기</em></div></div>`; }
-function bsCard(b) {
-  const on = b.arr.filter(a => !a.off), off = b.arr.filter(a => a.off);
-  return `<div class="card">${bsHead(b)}<div class="bLR">${on.slice(0, 4).map(a => busRowR(a, b)).join('')}</div>${on.length > 4 || off.length ? `<div class="more">${on.slice(4).map(a => `<span data-rt="${esc(a.rid)}" data-bs="${esc(b.id)}"><b class="bn" style="--bc:${bcOf(a.type, b.src)}">${esc(a.no)}</b>${busMin(a)}</span>`).join('')}${off.map(a => `<span class="off"><b class="bn" style="--bc:${bcOf(a.type, b.src)}">${esc(a.no)}</b>${esc(a.off)}</span>`).join('')}</div>` : ''}
+function bsCard(b, all) {
+  const on = b.arr.filter(a => !a.off), off = b.arr.filter(a => a.off), N = all ? 99 : 4;   // 정류장 상세(all)는 전부
+  return `<div class="card">${bsHead(b)}<div class="bLR">${on.slice(0, N).map(a => busRowR(a, b)).join('')}</div>${on.length > N || off.length ? `<div class="more">${on.slice(N).map(a => `<span data-rt="${esc(a.rid)}" data-bs="${esc(b.id)}"><b class="bn" style="--bc:${bcOf(a.type, b.src)}">${esc(a.no)}</b>${busMin(a)}</span>`).join('')}${off.map(a => `<span class="off"><b class="bn" style="--bc:${bcOf(a.type, b.src)}">${esc(a.no)}</b>${esc(a.off)}</span>`).join('')}</div>` : ''}
     ${b.err ? `<p class="lnote">도착 정보를 받지 못했어요 (${esc(b.err)})</p>` : !b.arr.length ? '<p class="lnote">지금 오는 버스가 없어요</p>' : ''}</div>`;
 }
 
@@ -879,7 +880,7 @@ async function drawMap(el) {
     st.lines.forEach(ln => (ln.tr || []).forEach(t => { if (t.lat == null || t.at === st.name) return;
       H.add(t.lat, t.lon, `<div class="tr${t.goR ? '' : ' l'}"><span style="color:${lcOf(ln.n)}">${TRAIN_SVG}</span><em>${esc(t.lbl)}</em></div>`, () => openStation(st.name), 5); })); });   // 열차를 눌러도 그 열차가 오는 역 상세
   (d.bus || []).forEach(b => { if (b.lat == null) return; pts.push([b.lat, b.lon]); const a = (b.arr || []).find(x => !x.off);
-    H.add(b.lat, b.lon, `<div class="bs"><span style="background:${a ? bcOf(a.type, b.src) : '#8a94a3'}">${BUS_SVG}</span><em>${a ? `${esc(a.no)} ${busMin(a)}` : esc(b.name)}</em></div>`, a ? () => openRoute(a.rid, b.id) : null, 4); });
+    H.add(b.lat, b.lon, `<div class="bs"><span style="background:${a ? bcOf(a.type, b.src) : '#8a94a3'}">${BUS_SVG}</span><em>${a ? `${esc(a.no)} ${busMin(a)}` : esc(b.name)}</em></div>`, () => openStop(b.id), 4); });   // 정류장을 누르면 들어오는 버스 전체
   ((d.bike || {}).list || []).forEach(x => { if (x.lat != null) H.add(x.lat, x.lon, `<div class="bk2${x.bikes ? '' : ' none'}${S.focus === x.name ? ' hl' : ''}"><span>${x.bikes}</span>${S.focus === x.name ? `<em>${esc(x.name)}</em>` : ''}</div>`, null, S.focus === x.name ? 8 : 1); });
   ((d.park || {}).list || []).forEach(x => { if (x.lat != null) H.add(x.lat, x.lon, `<div class="pk2${x.se === '공영' ? ' pub' : ''}${S.focus === x.name ? ' hl' : ''}"><span>P</span>${S.focus === x.name ? `<em>${esc(x.name)}</em>` : ''}</div>`, () => window.open(`https://map.kakao.com/link/to/${encodeURIComponent(x.name)},${x.lat},${x.lon}`, '_blank'), S.focus === x.name ? 8 : 1); });
   if (MAP._fit && nbFar(MAP._fit, d.me)) MAP._fit = 0;   // 다른 곳으로 옮겼으면 다시 맞춤
@@ -952,6 +953,12 @@ async function loadXfer(name) {
   /* 경로 한 줄씩(B안), 누르면 그림 단계(C안 모양) — 서이사님 */
   const pic = p => `<div class="xt">${p.steps.map((x, i) => `<div class="${i === p.steps.length - 1 ? 'end' : ''}"><span class="ico">${stepIc(x.d || x.t)}</span><span>${esc(x.d || x.t)}</span></div>`).join('')}</div>`;
   box.innerHTML = head + `<div class="xb2">${L.map(p => `<details><summary><b>${title(p)}</b><small>${p.steps.length}단계</small><span class="ch">›</span></summary>${pic(p)}</details>`).join('')}</div>`;
+}
+/* 정류장 상세: 이 정류장에 들어오는 버스 전체 (카드와 같은 모양, 줄을 누르면 노선 위 버스 위치) */
+function openStop(bid) {
+  const b = (S.data?.bus || []).find(x => x.id === bid); if (!b) return;
+  SB().innerHTML = bsCard(b, true).replace(/^<div class="card">/, '<div class="stopsh">') + '<p class="diag">버스를 누르면 노선 위 버스 위치가 보여요</p>';
+  sheet.open();
 }
 async function openRoute(rid, bid) {
   const b = (S.data?.bus || []).find(x => x.id === bid), r = b && b.arr.find(a => a.rid === rid); if (!r) return;
