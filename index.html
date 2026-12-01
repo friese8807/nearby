@@ -688,7 +688,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796105698';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796130199';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -855,8 +855,11 @@ function where() {
   const pick = LS.get('place', 'gps');
   if (pick !== 'gps') { const p = PLACES().find(x => x.id === pick); if (p) return Promise.resolve({ lat: p.lat, lon: p.lon, name: p.name }); }
   if (S.demo) return Promise.resolve({ lat: 37.5668, lon: 126.8273 });
-  return new Promise((ok, no) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lon: p.coords.longitude }),
-    e => no(new Error(e.code === 1 ? '위치 사용을 허용해 주세요 (설정 → 개인정보 보호 → 위치 서비스)' : '위치를 찾지 못했어요')), { enableHighAccuracy: true, timeout: 10000, maximumAge: 20000 }) : no(new Error('이 기기는 위치를 쓸 수 없어요')));
+  /* 위치를 못 받으면(권한 꺼짐·실내) 마지막으로 받은 위치로 계속 보여 줌 — 알림은 한 번만, 켜는 방법은 설정 탭 '위치' 칸에 */
+  return new Promise((ok, no) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => { const g = { lat: p.coords.latitude, lon: p.coords.longitude }; S.locDenied = false; LS.set('lastGps', g); ok(g); },
+    e => { S.locDenied = e.code === 1; const g = LS.get('lastGps', null);
+      if (g) { if (!S.locWarned) { S.locWarned = 1; AppKit.toast(S.locDenied ? '위치 권한이 꺼져 있어 마지막 위치로 보여 줘요' : '위치를 못 찾아 마지막 위치로 보여 줘요'); } return ok({ ...g, name: '마지막 위치' }); }
+      no(new Error(S.locDenied ? '위치 권한이 꺼져 있어요 · 설정 탭 위치 칸을 봐 주세요' : '위치를 찾지 못했어요')); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 20000 }) : no(new Error('이 기기는 위치를 쓸 수 없어요')));
 }
 
 const seq = AppKit.sequence();
@@ -867,7 +870,7 @@ async function refresh() {
     const d = await AppKit.spin('#refresh', api('near', at.st ? { st: at.st, reg: at.reg, r: LS.get('radius', 700) } : { lat: at.lat, lon: at.lon, r: LS.get('radius', 700) }));
     if (!seq.is(mine)) return;
     d.mine = at.name || '';
-    S.data = d; S.lastOk = new Date(); LS.set('data', d); noteFavs(); if (tabs.current === 'fav') loadFavs(true);
+    S.data = d; S.lastOk = new Date(); S.lastErr = null; LS.set('data', d); noteFavs(); if (tabs.current === 'fav') loadFavs(true);
     document.getElementById('dot').className = 'ak-dot live'; document.getElementById('st').textContent = AppKit.hhmm(S.lastOk) + ' 갱신';
     header();
     const sig = JSON.stringify(d); if (sig === S.sig) return; S.sig = sig;
@@ -875,7 +878,9 @@ async function refresh() {
   } catch (e) {
     document.getElementById('dot').className = 'ak-dot off';
     document.getElementById('st').textContent = S.lastOk ? AppKit.hhmm(S.lastOk) + ' 이후 연결 안 됨' : '연결 안 됨';
-    AppKit.toast(e.message === 'Failed to fetch' || e.message === 'Load failed' ? '서버에 연결하지 못했어요. 잠시 후 다시 해주세요.' : e.message);
+    const msg = e.message === 'Failed to fetch' || e.message === 'Load failed' ? '서버에 연결하지 못했어요. 잠시 후 다시 해주세요.' : e.message;
+    if (msg !== S.lastErr) AppKit.toast(msg); S.lastErr = msg;   // 같은 알림을 30초마다 되풀이하지 않게
+    if (S.locDenied && tabs.current === 'set') tabs.redraw();
   }
 }
 function header() { const d = S.data; document.getElementById('where').textContent = d ? [d.mine, d.place || '현재 위치'].filter(Boolean).join(' · ') + (d.mine ? '' : ' · GPS') : '위치를 찾는 중…'; }
@@ -1057,6 +1062,7 @@ function renderSet(sc) {
   const pick = LS.get('place', 'gps'), rad = LS.get('radius', 700);
   sc.innerHTML = `
   <div class="card"><h2>위치</h2><p>지금 위치(GPS)로 찾거나, 저장한 곳으로 볼 수 있어요.</p>
+    ${S.locDenied ? `<p class="lnote warn">위치 권한이 꺼져 있어요. 아이폰 <b>설정 → 개인정보 보호 및 보안 → 위치 서비스</b>를 켜고, 그 아래 <b>Safari 웹 사이트</b>를 '앱을 사용하는 동안'으로 바꿔 주세요. 사파리에서 열었다면 주소창 왼쪽 <b>가가 → 웹 사이트 설정 → 위치 → 허용</b>도 확인해 주세요. 그동안은 마지막 위치나 아래 저장한 곳으로 보여 줘요.</p>` : ''}
     <div class="opt">${[['gps', '📍 지금 위치'], ...PLACES().map(p => [p.id, p.name])].map(([v, t]) => `<button type="button" data-place="${esc(v)}" class="${pick === v ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>
     <div class="opt">${['집', '숙소', '회사'].map(n => `<button type="button" data-save-place="${n}">지금 위치를 '${n}'로</button>`).join('')}</div></div>
   <div class="card"><h2>찾는 범위</h2><p>이 거리 안의 역·정류장을 보여 줘요.</p>
