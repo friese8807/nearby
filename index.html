@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#0f1720" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180-v2.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <style>
 /* ═══ app-kit.css — 모바일 웹앱 공통 (화면 채우기 · 로딩 · 스와이프 · 시트) ═══
@@ -259,6 +260,23 @@ button{touch-action:manipulation}
 .xt>div:not(:last-child)::after{content:"";position:absolute;left:15px;top:34px;bottom:-6px;width:2px;background:var(--line)}
 .xt .ico{flex:none;width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:16px}
 .xt .end .ico{background:#2e9b4e}.xt .end span:last-child{font-weight:800}
+/* 지도 */
+.mapc{height:240px;border-radius:18px;overflow:hidden;border:1px solid var(--line);margin:10px 0 4px;background:var(--soft);z-index:0}
+.mk{background:none;border:0}
+.mk>div{position:absolute;left:0;top:0}
+.mk em{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);white-space:nowrap;font-style:normal;font-size:11px;font-weight:800;color:#16202c;background:rgba(255,255,255,.92);border-radius:6px;padding:1px 5px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.mk .me i{display:block;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#2f80ed;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,128,237,.25)}
+.mk .st{cursor:pointer}.mk .st span{display:flex;gap:2px;transform:translate(-50%,-50%);background:#fff;border-radius:12px;padding:3px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.mk .st b{min-width:18px;height:18px;border-radius:9px;color:#fff;font-size:10.5px;display:grid;place-items:center;padding:0 4px}
+.mk .st em{top:0;transform:translate(-50%,14px)}
+.mk .tr span{display:block;transform:translate(-50%,-50%)}.mk .tr svg{width:26px;height:14px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}.mk .tr.l svg{transform:scaleX(-1)}
+.mk .tr em{top:0;transform:translate(-50%,-30px);background:#16202c;color:#fff}
+.mk .bs{cursor:pointer}.mk .bs span{display:grid;place-items:center;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:8px;background:#4FA43B;color:#4FA43B;box-shadow:0 1px 4px rgba(0,0,0,.3)}.mk .bs svg{width:18px;height:14px;filter:brightness(4)}
+.mk .bs em{top:0;transform:translate(-50%,16px)}
+.mk .bk2 span,.mk .pk2 span{display:grid;place-items:center;min-width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:11px;background:#2e9b4e;color:#fff;font-size:11.5px;font-weight:900;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.mk .bk2.none span{background:#8a94a3}.mk .pk2{cursor:pointer}.mk .pk2 span{background:#6b7684;border-radius:6px}.mk .pk2.pub span{background:#1f6fb2}
+.leaflet-container{font:inherit}.leaflet-control-attribution{font-size:9px}
+@media (prefers-color-scheme:dark){.mapc .leaflet-tile-pane{filter:brightness(.75) contrast(1.1) saturate(.8)}}
 /* 시트: 역 상세·버스 노선 */
 .sh h2{margin:0;font-size:20px}
 .sh .hd{margin-bottom:6px}
@@ -624,8 +642,9 @@ const AppKit = (() => {
     store, esc, pad, num, krw, signed, kstDate, addDays, hhmm, poll, editing, sequence, showErrors, sure, copy, buzz, toJpeg, device };
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796089045';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796089959';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -701,11 +720,11 @@ function busStrip(a) {
 }
 
 /* ── 예시 자료: 서버 near 응답 그대로 (local-trip tests/nearby.test.cjs 의 가짜 자료로 만든 것, 평일 아침 마곡나루역 근처) ── */
-const DEMO = {"at":"08:12:30","place":"마곡나루역 근처","src":"seoul","subway":[{"name":"마곡나루","dist":114,"region":"수도권","lines":[{"n":"공항철도","sid":"1065","st":["공덕","홍대입구","디지털미디어시티","마곡나루","김포공항","계양","검암"],"ends":["서울","인천공항2터미널"],"tr":[{"x":1,"lbl":"4분","exp":false,"goR":false},{"x":-2,"lbl":"2전역","exp":false,"goR":true},{"x":3,"lbl":"3전역","exp":false,"goR":false},{"x":-3.3,"lbl":"4전역","exp":false,"goR":true}],"dirs":[{"dir":"서울","arr":[{"lbl":"4분","term":"서울역","at":"김포공항","exp":false,"last":false},{"lbl":"3전역","term":"서울역","at":"검암","exp":false,"last":false}]},{"dir":"인천공항2터미널","arr":[{"lbl":"2전역","term":"인천공항2터미널","at":"홍대입구","exp":false,"last":false},{"lbl":"4전역","term":"인천공항2터미널","at":"서울","exp":false,"last":false}]}]},{"n":"9호선","sid":"1009","st":["김포공항","공항시장","신방화","마곡나루","양천향교","가양","증미"],"ends":["개화","중앙보훈병원"],"tr":[{"x":0,"lbl":"진입","exp":false,"goR":false},{"x":-0.5,"lbl":"전역 출발","exp":false,"goR":true},{"x":3,"lbl":"3전역","exp":false,"goR":false},{"x":-3,"lbl":"3전역","exp":true,"goR":true}],"dirs":[{"dir":"개화","arr":[{"lbl":"진입","term":"개화","at":"마곡나루","exp":false,"last":false},{"lbl":"3전역","term":"개화","at":"증미","exp":false,"last":false}]},{"dir":"중앙보훈병원","arr":[{"lbl":"전역 출발","term":"중앙보훈병원","at":"신방화","exp":false,"last":false},{"lbl":"3전역","term":"중앙보훈병원","at":"김포공항","exp":true,"last":false}]}]}]},{"name":"신방화","dist":937,"region":"수도권","lines":[{"n":"9호선","sid":"1009","st":["개화","김포공항","공항시장","신방화","마곡나루","양천향교","가양"],"ends":["개화","중앙보훈병원"],"tr":[],"dirs":[{"dir":"개화","arr":[]},{"dir":"중앙보훈병원","arr":[]}]}]}],"bus":[{"src":"seoul","id":"16187","sid":"115000001","name":"마곡나루역","ars":"16187","dist":92,"dir":"발산역 방면","arr":[{"no":"6642","type":"지선","rid":"R6642","ord":23,"to":"양천차고지","low":true,"last":false,"min":2,"left":1,"pos":[{"left":1,"min":2},{"left":6,"min":13}],"next":13},{"no":"601","type":"간선","rid":"R601","ord":12,"to":"혜화동","low":false,"last":false,"min":6,"left":3,"pos":[{"left":3,"min":6},{"left":9,"min":18}],"next":18},{"no":"강서05-1","type":"마을","rid":"R05","ord":7,"to":"","low":false,"last":false,"min":9,"left":4,"pos":[{"left":4,"min":9}]},{"no":"6712","type":"지선","rid":"R6712","ord":5,"to":"","low":false,"last":false,"off":"출발대기","pos":[]}]},{"src":"seoul","id":"16188","sid":"115000002","name":"마곡나루역","ars":"16188","dist":140,"dir":"공항시장역 방면","arr":[{"no":"6642","type":"지선","rid":"R6642","ord":40,"to":"","low":false,"last":false,"min":1,"left":0,"pos":[{"left":0,"min":1},{"left":7,"min":16}],"next":16}]},{"src":"seoul","id":"16412","sid":"115000003","name":"마곡엠밸리7단지","ars":"16412","dist":330,"dir":"가양역 방면","arr":[{"no":"6712","type":"지선","rid":"R6712","ord":9,"to":"","low":false,"last":false,"min":4,"left":2,"pos":[{"left":2,"min":4},{"left":5,"min":12}],"next":12}]}]};
-DEMO.park = { list: [{ name: '마곡나루역 공영주차장', dist: 120, se: '공영', fee: '유료', bt: 30, bc: 1000, at: 10, ac: 300, open: ['00:00', '23:59'], cap: 120, addr: '서울 강서구 마곡동' },
-  { name: '서울식물원 주차장', dist: 480, se: '공영', fee: '유료', bt: 5, bc: 200, at: 5, ac: 200, open: ['09:00', '21:00'], cap: 320, addr: '서울 강서구 마곡동' },
-  { name: '마곡엠밸리7단지 부설', dist: 650, se: '민영', fee: '무료', bt: 0, bc: 0, at: 0, ac: 0, open: ['00:00', '23:59'], cap: 40, addr: '서울 강서구' }] };
-DEMO.bike = { list: [{ name: '마곡나루역 2번출구', dist: 90, bikes: 7, racks: 15 }, { name: '마곡나루역 5번출구', dist: 160, bikes: 0, racks: 10 }, { name: '서울식물원 정문', dist: 420, bikes: 12, racks: 20 }] };
+const DEMO = {"at":"08:12:30","me":{"lat":37.5668,"lon":126.8273},"place":"마곡나루역 근처","src":"seoul","subway":[{"name":"마곡나루","dist":114,"region":"수도권","lat":37.5658,"lon":126.8276,"lines":[{"n":"공항철도","sid":"1065","st":["공덕","홍대입구","디지털미디어시티","마곡나루","김포공항","계양","검암"],"ends":["서울","인천공항2터미널"],"tr":[{"x":1,"lbl":"4분","exp":false,"goR":false,"at":"김포공항","lat":37.5621,"lon":126.8015},{"x":-2,"lbl":"2전역","exp":false,"goR":true,"at":"홍대입구","lat":37.5577,"lon":126.9265},{"x":3,"lbl":"3전역","exp":false,"goR":false,"at":"검암","lat":37.5692,"lon":126.6735},{"x":-3.3,"lbl":"4전역","exp":false,"goR":true,"at":"서울","lat":37.553,"lon":126.9698}],"dirs":[{"dir":"서울","arr":[{"lbl":"4분","term":"서울","at":"김포공항","exp":false,"last":false},{"lbl":"3전역","term":"서울","at":"검암","exp":false,"last":false}]},{"dir":"인천공항2터미널","arr":[{"lbl":"2전역","term":"인천공항2터미널","at":"홍대입구","exp":false,"last":false},{"lbl":"4전역","term":"인천공항2터미널","at":"서울","exp":false,"last":false}]}]},{"n":"9호선","sid":"1009","st":["김포공항","공항시장","신방화","마곡나루","양천향교","가양","증미"],"ends":["개화","중앙보훈병원"],"tr":[{"x":0,"lbl":"진입","exp":false,"goR":false,"at":"마곡나루","lat":37.5658,"lon":126.8276},{"x":-0.5,"lbl":"전역 출발","exp":false,"goR":true,"at":"신방화","lat":37.5675,"lon":126.8167},{"x":3,"lbl":"3전역","exp":false,"goR":false,"at":"증미","lat":37.5579,"lon":126.8611},{"x":-3,"lbl":"3전역","exp":true,"goR":true,"at":"김포공항","lat":37.5621,"lon":126.8015}],"dirs":[{"dir":"개화","arr":[{"lbl":"진입","term":"개화","at":"마곡나루","exp":false,"last":false},{"lbl":"3전역","term":"개화","at":"증미","exp":false,"last":false}]},{"dir":"중앙보훈병원","arr":[{"lbl":"전역 출발","term":"중앙보훈병원","at":"신방화","exp":false,"last":false},{"lbl":"3전역","term":"중앙보훈병원","at":"김포공항","exp":true,"last":false}]}]}]},{"name":"신방화","dist":937,"region":"수도권","lat":37.5675,"lon":126.8167,"lines":[{"n":"9호선","sid":"1009","st":["개화","김포공항","공항시장","신방화","마곡나루","양천향교","가양"],"ends":["개화","중앙보훈병원"],"tr":[],"dirs":[{"dir":"개화","arr":[]},{"dir":"중앙보훈병원","arr":[]}]}]}],"bus":[{"src":"seoul","id":"16187","sid":"115000001","name":"마곡나루역","ars":"16187","dist":92,"lat":37.5664,"lon":126.8275,"dir":"발산역 방면","arr":[{"no":"6642","type":"지선","rid":"R6642","ord":23,"to":"양천차고지","low":true,"last":false,"min":2,"left":1,"pos":[{"left":1,"min":2},{"left":6,"min":13}],"next":13},{"no":"601","type":"간선","rid":"R601","ord":12,"to":"혜화동","low":false,"last":false,"min":6,"left":3,"pos":[{"left":3,"min":6},{"left":9,"min":18}],"next":18},{"no":"강서05-1","type":"마을","rid":"R05","ord":7,"to":"","low":false,"last":false,"min":9,"left":4,"pos":[{"left":4,"min":9}]},{"no":"6712","type":"지선","rid":"R6712","ord":5,"to":"","low":false,"last":false,"off":"출발대기","pos":[]}]},{"src":"seoul","id":"16188","sid":"115000002","name":"마곡나루역","ars":"16188","dist":140,"lat":37.5672,"lon":126.827,"dir":"공항시장역 방면","arr":[{"no":"6642","type":"지선","rid":"R6642","ord":40,"to":"","low":false,"last":false,"min":1,"left":0,"pos":[{"left":0,"min":1},{"left":7,"min":16}],"next":16}]},{"src":"seoul","id":"16412","sid":"115000003","name":"마곡엠밸리7단지","ars":"16412","dist":330,"lat":37.565,"lon":126.83,"dir":"가양역 방면","arr":[{"no":"6712","type":"지선","rid":"R6712","ord":9,"to":"","low":false,"last":false,"min":4,"left":2,"pos":[{"left":2,"min":4},{"left":5,"min":12}],"next":12}]}],"park":{"list":[{"name":"마곡나루역 공영주차장","dist":76,"se":"공영","fee":"유료","bt":30,"bc":1000,"at":10,"ac":300,"open":["00:00","23:59"],"cap":120,"addr":"서울 강서구 마곡동","tel":"","lat":37.5672,"lon":126.828}]}};
+DEMO.park = { list: [{ name: '마곡나루역 공영주차장', dist: 120, lat: 37.5677, lon: 126.8284, se: '공영', fee: '유료', bt: 30, bc: 1000, at: 10, ac: 300, open: ['00:00', '23:59'], cap: 120, addr: '서울 강서구 마곡동' },
+  { name: '서울식물원 주차장', dist: 480, lat: 37.5694, lon: 126.8331, se: '공영', fee: '유료', bt: 5, bc: 200, at: 5, ac: 200, open: ['09:00', '21:00'], cap: 320, addr: '서울 강서구 마곡동' },
+  { name: '마곡엠밸리7단지 부설', dist: 650, lat: 37.5641, lon: 126.8331, se: '민영', fee: '무료', bt: 0, bc: 0, at: 0, ac: 0, open: ['00:00', '23:59'], cap: 40, addr: '서울 강서구' }] };
+DEMO.bike = { list: [{ name: '마곡나루역 2번출구', dist: 90, lat: 37.5662, lon: 126.8281, bikes: 7, racks: 15 }, { name: '마곡나루역 5번출구', dist: 160, lat: 37.5679, lon: 126.8262, bikes: 0, racks: 10 }, { name: '서울식물원 정문', dist: 420, lat: 37.5703, lon: 126.8310, bikes: 12, racks: 20 }] };
 const XFER_DEMO = { list: [
   { line: '9호선', from: '9호선 → 공항철도 서울역 방면', to: '공항철도 서울역 방면', steps: ['9호선 승강장 엘리베이터 이용', '지하 1층 대합실로 이동', '환승통로를 따라 공항철도 쪽으로 이동', '공항철도 엘리베이터 이용', '지하 3층으로 이동', '공항철도 서울역 방면 승강장 도착'].map(d => ({ t: '', d })) },
   { line: '9호선', from: '9호선 → 공항철도 인천공항 방면', to: '공항철도 인천공항 방면', steps: ['9호선 승강장 엘리베이터 이용', '지하 1층 대합실로 이동', '공항철도 인천공항 방면 엘리베이터 이용', '공항철도 인천공항 방면 승강장 도착'].map(d => ({ t: '', d })) },
@@ -798,6 +817,59 @@ function sumChips(d) {
     b && `<button type="button" class="sc" data-more="bike">${ic('bike')}<span><b>따릉이 ${b.bikes}대</b><small>${esc(b.name)}</small></span></button>`].filter(Boolean);
   return c.length ? `<div class="sumc ak-hscroll" data-noswipe>${c.join('')}</div>` : '';
 }
+
+/* ── 지도: 카카오맵(서이사님 요청) — JavaScript 키는 서버 스크립트 속성 KAKAO_JS_KEY 에서 받음(near 의 kakao). 키가 없거나 못 불러오면 오픈스트리트맵 ──
+   표시: 내 위치·역(노선 배지)·지금 오는 열차(그 열차가 있는 역)·정류장(다음 버스)·따릉이·주차장. 누르면 역 상세·버스 노선·카카오맵 길찾기 */
+let MAP = null, MAPEL = null, KK = 'idle';
+const nbFar = (a, b) => Math.abs(a.lat - b.lat) + Math.abs(a.lon - b.lon) > 0.003;
+function loadKakao(key) {
+  if (KK === 'ready' || KK === 'off') return Promise.resolve(KK === 'ready');
+  if (KK.then) return KK;
+  return KK = new Promise(ok => { const t = setTimeout(() => { KK = 'off'; ok(false); }, 8000);
+    const sc = document.createElement('script'); sc.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(key)}&autoload=false`; sc.referrerPolicy = 'origin';
+    sc.onload = () => { try { kakao.maps.load(() => { clearTimeout(t); KK = 'ready'; ok(true); }); } catch (e) { clearTimeout(t); KK = 'off'; ok(false); } };
+    sc.onerror = () => { clearTimeout(t); KK = 'off'; ok(false); AppKit.toast('카카오맵을 불러오지 못해 기본 지도로 보여 줘요'); }; document.head.append(sc); });
+}
+/* 지도 손잡이: 카카오·Leaflet 같은 모양으로 (add · clear · view · fit · relayout) */
+function kakaoH(el) {
+  const K = kakao.maps, m = new K.Map(el, { center: new K.LatLng(37.5665, 126.978), level: 4 }); let ovs = [];
+  return { kind: 'kakao', add(lat, lon, html, click, z) { const box = document.createElement('div'); box.className = 'mk'; box.style.cssText = 'position:relative;width:0;height:0'; box.innerHTML = html;
+      if (click) box.firstElementChild.addEventListener('click', e => { e.stopPropagation(); click(); });
+      const ov = new K.CustomOverlay({ position: new K.LatLng(lat, lon), content: box, xAnchor: 0, yAnchor: 0, zIndex: 3 + (z || 0), clickable: !!click }); ov.setMap(m); ovs.push(ov); },
+    clear() { ovs.forEach(o => o.setMap(null)); ovs = []; },
+    fit(pts, me) { const bd = new K.LatLngBounds(); pts.forEach(p => bd.extend(new K.LatLng(p[0], p[1]))); m.setBounds(bd, 40, 40, 40, 40); m.setLevel(Math.max(2, Math.min(5, m.getLevel()))); m.setCenter(new K.LatLng(me.lat, me.lon)); },
+    relayout() { const c = m.getCenter(); m.relayout(); m.setCenter(c); }, zoom: () => 20 - m.getLevel(), setZoom: z => m.setLevel(20 - z) };
+}
+function leafH(el) {
+  const m = L.map(el, { zoomControl: false }); m.attributionControl.setPrefix(false);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m); const g = L.layerGroup().addTo(m);
+  return { kind: 'leaflet', add(lat, lon, html, click, z) { const mk = L.marker([lat, lon], { icon: L.divIcon({ className: 'mk', html, iconSize: [0, 0] }), zIndexOffset: (z || 0) * 100, interactive: !!click }).addTo(g); if (click) mk.on('click', click); },
+    clear() { g.clearLayers(); }, fit(pts, me) { m.fitBounds(L.latLngBounds(pts), { padding: [40, 40] }); m.setView([me.lat, me.lon], Math.min(17, Math.max(15, m.getZoom()))); },
+    relayout() { m.invalidateSize(); }, zoom: () => m.getZoom(), setZoom: z => m.setZoom(z) };
+}
+async function drawMap(el) {
+  const d = S.data; if (!d || !d.me) return;
+  if (!MAP || MAPEL !== el) {
+    const key = d.kakao || '';
+    if (key && await loadKakao(key)) MAP = kakaoH(el);
+    else if (window.L) MAP = leafH(el);
+    else { el.innerHTML = '<div class="ak-empty">지도를 불러오지 못했어요 (인터넷 연결 확인)</div>'; return; }
+    MAPEL = el; MAP._fit = 0;
+  }
+  const H = MAP, pts = [[d.me.lat, d.me.lon]]; H.clear();
+  H.add(d.me.lat, d.me.lon, '<div class="me"><i></i></div>', null, 9);
+  (d.subway || []).forEach(st => { if (st.lat == null) return; pts.push([st.lat, st.lon]);
+    H.add(st.lat, st.lon, `<div class="st"><span>${st.lines.map(l => `<b style="background:${lcOf(l.n)}">${esc(lbShort(l.n))}</b>`).join('')}</span><em>${esc(st.name)}</em></div>`, () => openStation(st.name), 3);
+    st.lines.forEach(ln => (ln.tr || []).forEach(t => { if (t.lat == null || t.at === st.name) return;
+      H.add(t.lat, t.lon, `<div class="tr${t.goR ? '' : ' l'}"><span style="color:${lcOf(ln.n)}">${TRAIN_SVG}</span><em>${esc(t.lbl)}</em></div>`, null, 5); })); });
+  (d.bus || []).forEach(b => { if (b.lat == null) return; pts.push([b.lat, b.lon]); const a = (b.arr || []).find(x => !x.off);
+    H.add(b.lat, b.lon, `<div class="bs"><span>${BUS_SVG}</span><em>${a ? `${esc(a.no)} ${busMin(a)}` : esc(b.name)}</em></div>`, a ? () => openRoute(a.rid, b.id) : null, 4); });
+  ((d.bike || {}).list || []).forEach(x => { if (x.lat != null) H.add(x.lat, x.lon, `<div class="bk2${x.bikes ? '' : ' none'}"><span>${x.bikes}</span></div>`, null, 1); });
+  ((d.park || {}).list || []).forEach(x => { if (x.lat != null) H.add(x.lat, x.lon, `<div class="pk2${x.se === '공영' ? ' pub' : ''}"><span>P</span></div>`, () => window.open(`https://map.kakao.com/link/to/${encodeURIComponent(x.name)},${x.lat},${x.lon}`, '_blank'), 1); });
+  if (MAP._fit && nbFar(MAP._fit, d.me)) MAP._fit = 0;   // 다른 곳으로 옮겼으면 다시 맞춤
+  if (!MAP._fit) { H.relayout(); H.fit(pts, d.me); MAP._fit = d.me; }   // 처음만 맞춤 — 손으로 옮긴 범위는 그대로
+  setTimeout(() => H.relayout(), 60);
+}
 function renderNear(sc) {
   const d = S.data; if (!d) { sc.innerHTML = '<div class="ak-empty">내 주변을 찾고 있어요…</div>'; return; }
   const k = S.kind, subs = k === 'bus' ? [] : d.subway || [], stops = k === 'sub' ? [] : d.bus || [];
@@ -805,10 +877,13 @@ function renderNear(sc) {
   let h = `<div class="seg">${kinds.map(([v, t]) => `<button type="button" data-kind="${v}" class="${k === v ? 'on' : ''}">${t}</button>`).join('')}<span class="sp"></span><button type="button" class="loc" data-go="set">${ic('gps')}${distW(LS.get('radius', 700))} 안</button></div>`;
   if (d.err) h += `<p class="lnote warn">${esc(d.err)}</p>`;
   h += sumChips(d);
+  h += '<div class="mapc" id="map" data-noswipe></div>';   // 지도 카드(B안)
   if (subs.length) h += `<div class="sec">지하철 <em>${subs.length}곳 · 가까운 순</em></div>` + subs.map(stCard).join('');
   if (stops.length) h += `<div class="sec">버스 정류장 <em>${stops.length}곳 · 가까운 순</em></div>` + stops.map(bsCard).join('');
   if (!subs.length && !stops.length) h += `<div class="ak-empty">${distW(LS.get('radius', 700))} 안에 ${k === 'sub' ? '역이' : k === 'bus' ? '정류장이' : '역·정류장이'} 없어요<br><button type="button" data-go="set">범위 넓히기</button></div>`;
   sc.innerHTML = h;
+  /* 새로 그려도 지도는 같은 것을 다시 끼움 — 손으로 옮긴 범위·확대가 30초마다 돌아가지 않게 */
+  const ph = document.getElementById('map'); if (MAP && MAPEL) { ph.replaceWith(MAPEL); drawMap(MAPEL); } else drawMap(ph);
 }
 function renderFav(sc) {
   const d = S.data || {}, f = favs();
