@@ -274,7 +274,8 @@ button{touch-action:manipulation}
 .mk .bs{cursor:pointer}.mk .bs span{display:grid;place-items:center;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:8px;background:#4FA43B;color:#4FA43B;box-shadow:0 1px 4px rgba(0,0,0,.3)}.mk .bs svg{width:18px;height:14px;filter:brightness(4)}
 .mk .bs em{top:0;transform:translate(-50%,16px)}
 .mk .bk2 span,.mk .pk2 span{display:grid;place-items:center;min-width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:11px;background:#2e9b4e;color:#fff;font-size:11.5px;font-weight:900;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.mk .bk2.none span{background:#8a94a3}.mk .pk2{cursor:pointer}.mk .pk2 span{background:#6b7684;border-radius:6px}.mk .pk2.pub span{background:#1f6fb2}
+.mk .bk2.none span{background:#8a94a3}.mk .bk2.hl span{transform:scale(1.35);box-shadow:0 0 0 5px rgba(46,155,78,.35)}.mk .bk2 em{top:0;transform:translate(-50%,16px)}
+.br2[data-goto]{cursor:pointer}.mk .pk2{cursor:pointer}.mk .pk2 span{background:#6b7684;border-radius:6px}.mk .pk2.pub span{background:#1f6fb2}
 .leaflet-container{font:inherit}.leaflet-control-attribution{font-size:9px}
 @media (prefers-color-scheme:dark){.mapc .leaflet-tile-pane{filter:brightness(.75) contrast(1.1) saturate(.8)}}
 /* 시트: 역 상세·버스 노선 */
@@ -644,7 +645,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796089959';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796090321';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -808,7 +809,7 @@ function bikeCard(b) {
   if (b.err) return `<div class="card"><p class="lnote">따릉이: ${esc(b.err)}</p></div>`;
   if (!b.list.length) return '';
   return `<div class="card"><div class="hd"><span class="ic">${ic('bike')}</span><div class="gr"><div class="nm">따릉이</div><div class="sub"><span class="dist">${b.list.length}곳 · 빌릴 수 있는 자전거</span></div></div></div>
-    ${b.list.map(x => `<div class="br2"><div class="w"><b>${esc(x.name)}</b><small>${distW(x.dist)} · 거치대 ${x.racks}</small></div><span class="bk ${x.bikes ? '' : 'none'}">${x.bikes}<small>대</small></span></div>`).join('')}</div>`;
+    ${b.list.map(x => `<div class="br2"${x.lat != null ? ` data-goto="${x.lat},${x.lon}" data-fname="${esc(x.name)}"` : ''}><div class="w"><b>${esc(x.name)}</b><small>${distW(x.dist)} · 거치대 ${x.racks}</small></div><span class="bk ${x.bikes ? '' : 'none'}">${x.bikes}<small>대</small></span></div>`).join('')}</div>`;
 }
 /* 위쪽 요약 칩(C안) — 누르면 시트에 자세히 */
 function sumChips(d) {
@@ -838,14 +839,16 @@ function kakaoH(el) {
       const ov = new K.CustomOverlay({ position: new K.LatLng(lat, lon), content: box, xAnchor: 0, yAnchor: 0, zIndex: 3 + (z || 0), clickable: !!click }); ov.setMap(m); ovs.push(ov); },
     clear() { ovs.forEach(o => o.setMap(null)); ovs = []; },
     fit(pts, me) { const bd = new K.LatLngBounds(); pts.forEach(p => bd.extend(new K.LatLng(p[0], p[1]))); m.setBounds(bd, 40, 40, 40, 40); m.setLevel(Math.max(2, Math.min(5, m.getLevel()))); m.setCenter(new K.LatLng(me.lat, me.lon)); },
-    relayout() { const c = m.getCenter(); m.relayout(); m.setCenter(c); }, zoom: () => 20 - m.getLevel(), setZoom: z => m.setLevel(20 - z) };
+    relayout() { const c = m.getCenter(); m.relayout(); m.setCenter(c); }, zoom: () => 20 - m.getLevel(), setZoom: z => m.setLevel(20 - z),
+    go(lat, lon) { m.setLevel(3); m.panTo(new K.LatLng(lat, lon)); } };
 }
 function leafH(el) {
   const m = L.map(el, { zoomControl: false }); m.attributionControl.setPrefix(false);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m); const g = L.layerGroup().addTo(m);
   return { kind: 'leaflet', add(lat, lon, html, click, z) { const mk = L.marker([lat, lon], { icon: L.divIcon({ className: 'mk', html, iconSize: [0, 0] }), zIndexOffset: (z || 0) * 100, interactive: !!click }).addTo(g); if (click) mk.on('click', click); },
     clear() { g.clearLayers(); }, fit(pts, me) { m.fitBounds(L.latLngBounds(pts), { padding: [40, 40] }); m.setView([me.lat, me.lon], Math.min(17, Math.max(15, m.getZoom()))); },
-    relayout() { m.invalidateSize(); }, zoom: () => m.getZoom(), setZoom: z => m.setZoom(z) };
+    relayout() { m.invalidateSize(); }, zoom: () => m.getZoom(), setZoom: z => m.setZoom(z),
+    go(lat, lon) { m.setView([lat, lon], 17); } };
 }
 async function drawMap(el) {
   const d = S.data; if (!d || !d.me) return;
@@ -861,10 +864,10 @@ async function drawMap(el) {
   (d.subway || []).forEach(st => { if (st.lat == null) return; pts.push([st.lat, st.lon]);
     H.add(st.lat, st.lon, `<div class="st"><span>${st.lines.map(l => `<b style="background:${lcOf(l.n)}">${esc(lbShort(l.n))}</b>`).join('')}</span><em>${esc(st.name)}</em></div>`, () => openStation(st.name), 3);
     st.lines.forEach(ln => (ln.tr || []).forEach(t => { if (t.lat == null || t.at === st.name) return;
-      H.add(t.lat, t.lon, `<div class="tr${t.goR ? '' : ' l'}"><span style="color:${lcOf(ln.n)}">${TRAIN_SVG}</span><em>${esc(t.lbl)}</em></div>`, null, 5); })); });
+      H.add(t.lat, t.lon, `<div class="tr${t.goR ? '' : ' l'}"><span style="color:${lcOf(ln.n)}">${TRAIN_SVG}</span><em>${esc(t.lbl)}</em></div>`, () => openStation(st.name), 5); })); });   // 열차를 눌러도 그 열차가 오는 역 상세
   (d.bus || []).forEach(b => { if (b.lat == null) return; pts.push([b.lat, b.lon]); const a = (b.arr || []).find(x => !x.off);
     H.add(b.lat, b.lon, `<div class="bs"><span>${BUS_SVG}</span><em>${a ? `${esc(a.no)} ${busMin(a)}` : esc(b.name)}</em></div>`, a ? () => openRoute(a.rid, b.id) : null, 4); });
-  ((d.bike || {}).list || []).forEach(x => { if (x.lat != null) H.add(x.lat, x.lon, `<div class="bk2${x.bikes ? '' : ' none'}"><span>${x.bikes}</span></div>`, null, 1); });
+  ((d.bike || {}).list || []).forEach(x => { if (x.lat != null) H.add(x.lat, x.lon, `<div class="bk2${x.bikes ? '' : ' none'}${S.focus === x.name ? ' hl' : ''}"><span>${x.bikes}</span>${S.focus === x.name ? `<em>${esc(x.name)}</em>` : ''}</div>`, null, S.focus === x.name ? 8 : 1); });
   ((d.park || {}).list || []).forEach(x => { if (x.lat != null) H.add(x.lat, x.lon, `<div class="pk2${x.se === '공영' ? ' pub' : ''}"><span>P</span></div>`, () => window.open(`https://map.kakao.com/link/to/${encodeURIComponent(x.name)},${x.lat},${x.lon}`, '_blank'), 1); });
   if (MAP._fit && nbFar(MAP._fit, d.me)) MAP._fit = 0;   // 다른 곳으로 옮겼으면 다시 맞춤
   if (!MAP._fit) { H.relayout(); H.fit(pts, d.me); MAP._fit = d.me; }   // 처음만 맞춤 — 손으로 옮긴 범위는 그대로
@@ -960,6 +963,9 @@ document.addEventListener('click', async e => {
   if (t.closest('#refresh')) return refresh();
   const st = t.closest('[data-star]'); if (st) { const k = st.dataset.star, f = favs().slice(), i = f.indexOf(k); i < 0 ? f.push(k) : f.splice(i, 1); S.fav = f; LS.set('fav', f); st.classList.toggle('on', i < 0); AppKit.toast(i < 0 ? '즐겨찾기에 넣었어요' : '즐겨찾기에서 뺐어요'); return; }
   const kd = t.closest('[data-kind]'); if (kd) { S.kind = kd.dataset.kind; LS.set('kind', S.kind); return tabs.redraw(); }
+  const gt = t.closest('[data-goto]'); if (gt) {   // 따릉이 줄: 시트 닫고 지도를 그 대여소로
+    const [la, lo] = gt.dataset.goto.split(',').map(Number); S.focus = gt.dataset.fname; sheet.close(); if (tabs.current !== 'near') tabs.go('near');
+    setTimeout(() => { if (!MAP) return; drawMap(MAPEL); MAP.go(la, lo); MAPEL.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250); return; }
   const mo = t.closest('[data-more]'); if (mo) { SB().innerHTML = ({ park: parkCard, bike: bikeCard }[mo.dataset.more])(S.data[mo.dataset.more]); sheet.open(); return; }
   const go = t.closest('[data-go]'); if (go) return tabs.go(go.dataset.go);
   const rt = t.closest('[data-rt]'); if (rt) return openRoute(rt.dataset.rt, rt.dataset.bs);
