@@ -287,7 +287,7 @@ button{touch-action:manipulation}
 .sbx{display:flex;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:0 12px;margin:8px 0}
 .sbx svg{width:20px;height:20px;color:var(--muted);flex:none}.sbx input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;padding:11px 0;outline:none}
 .si{display:flex;align-items:center;gap:8px;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;padding:11px 2px;cursor:pointer}
-.si:first-child,.sec+.si{border-top:0}.si b{font-size:15.5px}.si small{font-size:12px;color:var(--muted)}.si span{margin-left:auto;display:flex;gap:3px}.si .lb{font-style:normal;font-size:11px;height:20px;min-width:20px}
+.si:first-child,.sec+.si{border-top:0}.si small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.si b{font-size:15.5px}.si small{font-size:12px;color:var(--muted)}.si span{margin-left:auto;display:flex;gap:3px}.si .lb{font-style:normal;font-size:11px;height:20px;min-width:20px}
 .sh2{margin:0 0 4px;font-size:19px}
 .pinb{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--p-blue);color:var(--p-blue-ink);font-size:13.5px}
 .pinb span{flex:1}.pinb button{border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:13px;font-weight:700;padding:6px 12px;cursor:pointer}
@@ -675,7 +675,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796093821';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796093950';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -764,9 +764,9 @@ function stFind(q) { q = ko(q); if (!q) return []; const L = STL || [];
   return L.filter(x => ko(x[0]).includes(q)).sort((a, b) => (ko(a[0]).startsWith(q) ? 0 : 1) - (ko(b[0]).startsWith(q) ? 0 : 1) || a[0].length - b[0].length).slice(0, 12); }
 const stItem = x => `<button type="button" class="si" data-st-go="${esc(x[0])}" data-reg="${esc(x[1])}"><b>${esc(x[0])}역</b>${x[1] !== '수도권' ? `<small>${esc(x[1])}</small>` : ''}<span>${x.slice(2).map(n => `<i class="lb" style="--lc:${lcOf(n)}">${esc(lbShort(n))}</i>`).join('')}</span></button>`;
 const recent = () => LS.get('recentSt', []);
-function searchBox(id) { return `<div class="sbx"><svg class="ak-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="${id}" type="search" placeholder="역 이름 (예: 서울역)" autocomplete="off" enterkeyhint="search"></div>`; }
+function searchBox(id) { return `<div class="sbx"><svg class="ak-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="${id}" type="search" placeholder="역·장소 이름 (예: 서울역, 해양수산부)" autocomplete="off" enterkeyhint="search"></div>`; }
 function openSearch() {
-  SB().innerHTML = `<h2 class="sh2">어디로 가세요?</h2>${searchBox('sq')}<div id="sres">${recent().length ? `<div class="sec">최근 찾은 역</div>${recent().map(stItem).join('')}` : '<p class="lnote">역을 고르면 지금 위치에서 그곳까지 지하철·버스 길과 실시간 도착을 보여 줘요</p>'}</div>`;
+  SB().innerHTML = `<h2 class="sh2">어디로 가세요?</h2>${searchBox('sq')}<div id="sres">${recent().length ? `<div class="sec">최근 찾은 역</div>${recent().map(stItem).join('')}` : '<p class="lnote">역이나 장소를 고르면 지금 위치에서 그곳까지 지하철·버스 길과 실시간 도착을 보여 줘요</p>'}</div>`;
   sheet.open(); stList(); setTimeout(() => document.getElementById('sq')?.focus(), 300);
 }
 function setPin(n, reg) { S.pin = n ? { n, reg } : null; LS.set('pin', S.pin);
@@ -774,7 +774,12 @@ function setPin(n, reg) { S.pin = n ? { n, reg } : null; LS.set('pin', S.pin);
   if (MAP) MAP._fit = 0; if (sheet.isOpen) sheet.close(); AppKit.toast(n ? n + '역 주변을 보여 드려요' : '내 위치로 돌아왔어요'); tabs.redraw(); refresh(); }
 document.addEventListener('input', e => { const t = e.target; if (t.id !== 'sq') return;
   const box = document.getElementById('sres');
-  stList().then(() => { const R = stFind(t.value); box.innerHTML = t.value.trim() ? (R.length ? R.map(stItem).join('') : '<p class="lnote">그런 이름의 역이 없어요</p>') : ''; }); });
+  stList().then(() => { const R = stFind(t.value); box.innerHTML = t.value.trim() ? (R.length ? R.map(stItem).join('') : '') + '<div id="spoi"></div>' : ''; });
+  /* 장소(회사·기관 등): 서울시 장소 검색 — 0.4초 멈추면 */
+  clearTimeout(t._pt); const q = t.value.trim(); if (S.demo || q.length < 2) return;
+  t._pt = setTimeout(async () => { let P; try { P = await api('place', { q }); } catch (x) { return; } if (t.value.trim() !== q) return;
+    const L = (P.list || []).filter(x => x.kind === 'poi').slice(0, 8), el = document.getElementById('spoi'); if (!el) return;
+    el.innerHTML = L.length ? `<div class="sec">장소</div>${L.map(x => `<button type="button" class="si" data-go-path="${x.lat},${x.lon}" data-nm="${esc(x.name)}"><b>${esc(x.name)}</b><small>${esc(x.addr || '')}</small></button>`).join('')}` : (box.querySelector('.si') ? '' : '<p class="lnote">찾는 곳이 없어요</p>'); }, 400); });
 
 
 /* ── 목적지 길 안내: 지금 위치 → 고른 곳 (서버 path) ── */
