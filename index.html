@@ -296,6 +296,9 @@ button{touch-action:manipulation}
 .ph{flex-wrap:wrap}.ph small{flex-basis:100%}.pa{border:1px solid var(--line);background:var(--solid);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;border-radius:999px;padding:6px 11px;cursor:pointer}
 .lg{display:inline-flex;align-items:center;gap:3px;background:var(--lc);color:#fff;font-size:12px;font-weight:800;border-radius:8px;padding:3px 7px}.lg svg{width:14px;height:14px}
 .lgs{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.lgs em{font-style:normal;color:var(--muted);font-size:13px}
+.pmini{height:130px;margin:8px 0 4px;border-radius:14px}
+.mk .pm b{display:block;transform:translate(-50%,-50%);color:#fff;font-size:11px;font-weight:900;padding:2px 6px;border-radius:9px;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);white-space:nowrap}.mk .pm em{top:0;transform:translate(-50%,12px)}
+.mk .pd i{display:block;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#E5342A;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}.mk .pd em{top:0;transform:translate(-50%,10px);background:#E5342A;color:#fff}
 .pB{padding:12px 0;border-top:1px solid var(--line)}.pB:first-of-type{border-top:0}
 .pB .t{display:flex;align-items:baseline;gap:8px}.pB .t b{font-size:21px;font-weight:900}.pB .t small{color:var(--muted);font-size:12px}.pB .lv{margin-left:auto;font-size:12.5px;font-weight:800;color:var(--p-stop-ink)}
 .pB .bar{display:flex;gap:3px;margin:8px 0 6px}.pB .bar span{flex:1;height:22px;border-radius:6px;color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center;white-space:nowrap;overflow:hidden}
@@ -675,7 +678,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796101211';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796101553';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -743,9 +746,9 @@ DEMO.park = { list: [{ name: '마곡나루역 공영주차장', dist: 120, lat: 
   { name: '마곡엠밸리7단지 부설', dist: 650, lat: 37.5641, lon: 126.8331, se: '민영', fee: '무료', bt: 0, bc: 0, at: 0, ac: 0, open: ['00:00', '23:59'], cap: 40, addr: '서울 강서구' }] };
 DEMO.bike = { list: [{ name: '마곡나루역 2번출구', dist: 90, lat: 37.5662, lon: 126.8281, bikes: 7, racks: 15 }, { name: '마곡나루역 5번출구', dist: 160, lat: 37.5679, lon: 126.8262, bikes: 0, racks: 10 }, { name: '서울식물원 정문', dist: 420, lat: 37.5703, lon: 126.8310, bikes: 12, racks: 20 }] };
 const PATH_DEMO = { at: '08:12:30', paths: [
-  { time: 38, dist: 13200, legs: [{ kind: 'sub', no: '공항철도', from: '마곡나루', to: '서울역' }], live: { list: [{ lbl: '4분', term: '서울역', at: '김포공항' }, { lbl: '3전역', term: '서울역', at: '검암' }], line: '공항철도' } },
-  { time: 46, dist: 14100, legs: [{ kind: 'sub', no: '9호선', from: '마곡나루', to: '여의도' }, { kind: 'sub', no: '5호선', from: '여의도', to: '서대문' }, { kind: 'bus', no: '172', type: '간선', from: '서대문', to: '서울역버스환승센터' }], live: { list: [{ lbl: '진입', term: '개화', at: '마곡나루' }], line: '9호선' } },
-  { time: 55, dist: 14800, legs: [{ kind: 'bus', no: '601', type: '간선', from: '마곡나루역', to: '서울역버스환승센터' }], live: { bus: { no: '601', type: '간선', min: 6, left: 3, next: 18 }, stop: '마곡나루역' } }] };
+  { time: 38, dist: 13200, legs: [{ kind: 'sub', no: '공항철도', from: '마곡나루', to: '서울역', fy: 37.5658, fx: 126.8276, ty: 37.5547, tx: 126.9707 , pts: [[37.5658,126.8276],[37.5774,126.898],[37.5577,126.9265],[37.5427,126.9516],[37.553,126.9698]] }], live: { list: [{ lbl: '4분', term: '서울역', at: '김포공항' }, { lbl: '3전역', term: '서울역', at: '검암' }], line: '공항철도' } },
+  { time: 46, dist: 14100, legs: [{ kind: 'sub', no: '9호선', from: '마곡나루', to: '여의도', fy: 37.5658, fx: 126.8276, ty: 37.5216, tx: 126.9243, pts: [[37.5658,126.8276],[37.5683,126.8414],[37.5611,126.8551],[37.5579,126.8611],[37.5511,126.8647],[37.5469,126.8747],[37.5442,126.8831],[37.5378,126.8939],[37.5348,126.9026],[37.5281,126.9179],[37.5217,126.9243]] }, { kind: 'sub', no: '5호선', from: '여의도', to: '서대문', fy: 37.5216, fx: 126.9243, ty: 37.5657, tx: 126.9667, pts: [[37.5217,126.9243],[37.527,126.9328],[37.5397,126.946],[37.5427,126.9516],[37.5536,126.9567],[37.5597,126.9645],[37.5658,126.9666]] }, { kind: 'bus', no: '172', type: '간선', from: '서대문', to: '서울역버스환승센터', fy: 37.5657, fx: 126.9667, ty: 37.5555, tx: 126.9727, pts: [[37.5657,126.9667],[37.5612,126.9680],[37.5585,126.9705],[37.5555,126.9727]] }], live: { list: [{ lbl: '진입', term: '개화', at: '마곡나루' }], line: '9호선' } },
+  { time: 55, dist: 14800, legs: [{ kind: 'bus', no: '601', type: '간선', from: '마곡나루역', to: '서울역버스환승센터', fy: 37.5664, fx: 126.8275, ty: 37.5555, tx: 126.9727, pts: [[37.5664,126.8275],[37.5588,126.8492],[37.5556,126.8606],[37.5481,126.8751],[37.5372,126.8960],[37.5265,126.9070],[37.5260,126.9230],[37.5330,126.9440],[37.5420,126.9520],[37.5470,126.9640],[37.5555,126.9727]] }], live: { bus: { no: '601', type: '간선', min: 6, left: 3, next: 18 }, stop: '마곡나루역' } }] };
 const XFER_DEMO = { list: [
   { line: '9호선', from: '9호선 → 공항철도 서울역 방면', to: '공항철도 서울역 방면', steps: ['9호선 승강장 엘리베이터 이용', '지하 1층 대합실로 이동', '환승통로를 따라 공항철도 쪽으로 이동', '공항철도 엘리베이터 이용', '지하 3층으로 이동', '공항철도 서울역 방면 승강장 도착'].map(d => ({ t: '', d })) },
   { line: '9호선', from: '9호선 → 공항철도 인천공항 방면', to: '공항철도 인천공항 방면', steps: ['9호선 승강장 엘리베이터 이용', '지하 1층 대합실로 이동', '공항철도 인천공항 방면 엘리베이터 이용', '공항철도 인천공항 방면 승강장 도착'].map(d => ({ t: '', d })) },
@@ -800,8 +803,28 @@ async function openPath(name, lat, lon, reg) {
   const kk = `https://map.kakao.com/link/from/${encodeURIComponent('지금 위치')},${at.lat},${at.lon}/to/${encodeURIComponent(name)},${lat},${lon}`;
   if (!P.length) { box.innerHTML = (R.here ? `바로 근처예요 · ${distW(R.dist)} · ${walk(R.dist)}` : '길을 찾지 못했어요' + (R.err ? `<br><small>${esc(R.err)}</small>` : ''))
     + `<br><a class="btn ghost" href="${kk}" target="_blank" rel="noopener">카카오맵에서 길 찾기</a>`; return; }
-  box.outerHTML = pathB(P) + `<p class="diag">서울시 대중교통 길 찾기 · 실시간 ${esc(hm(R.at || ''))} 기준</p>`;
+  box.outerHTML = pathB(P).replace(/<div class="bar">/g, '<div class="pmini mapc"></div><div class="bar">')
+    + `<p class="diag">서울시 대중교통 길 찾기 · 실시간 ${esc(hm(R.at || ''))} 기준 · 지하철은 노선의 역을, 버스는 노선 도로를 따라 그려요 · 점선은 걷는 길</p>`;
+  pathMaps(P, at, { lat, lon, name });
 }
+/* ── 길 안내 지도: 탈것 구간은 색 선(타는 곳 → 내리는 곳을 곧게), 걷는 길은 점선 ── */
+async function pathMapH(el) {
+  const key = S.data && S.data.kakao;
+  if (key && await loadKakao(key)) return kakaoH(el);
+  return window.L ? leafH(el) : null;
+}
+function drawPath(H, p, me, dest) {
+  H.clear(); const pts = [[me.lat, me.lon], [dest.lat, dest.lon]]; let prev = [me.lat, me.lon];
+  p.legs.forEach((l, i) => { if (!l.fy) return; const a = [l.fy, l.fx], b = [l.ty, l.tx]; pts.push(a, b);
+    H.line([prev, a], '#8a94a3', 1, 4); const ln = l.pts && l.pts.length > 1 ? [a, ...l.pts, b] : [a, b]; H.line(ln, '#fff', 0, 11, .95); H.line(ln, legCol(l), 0, 6, 1); if (l.pts) pts.push(...l.pts);
+    H.add(a[0], a[1], `<div class="pm"><b style="background:${legCol(l)}">${esc(l.kind === 'sub' ? lbShort(l.no) : l.no)}</b><em>${esc(l.from)}</em></div>`, null, 5 + i); prev = b; });
+  H.line([prev, [dest.lat, dest.lon]], '#8a94a3', 1, 4);
+  H.add(me.lat, me.lon, '<div class="me"><i></i></div>', null, 9);
+  H.add(dest.lat, dest.lon, `<div class="pd"><i></i><em>${esc(dest.name)}</em></div>`, null, 9);
+  H.relayout(); H.bounds(pts);
+}
+/* B안(서이사님 고름): 경로 카드마다 작은 지도 */
+async function pathMaps(P, at, dest) { for (const [i, el] of [...SB().querySelectorAll('.pmini')].entries()) { const H = await pathMapH(el); if (H) drawPath(H, P[i], at, dest); } }
 /* B안(서이사님 고름): 구간 띠 — 탈것마다 색 칸, 아래 단계 */
 function pathB(P) { return P.map((p, i) => `<div class="pB"><div class="t"><b>${p.time}분</b><small>환승 ${p.legs.length - 1}번 · ${(p.dist / 1000).toFixed(1)}km</small><span class="lv">${esc(liveTxt(p))}</span></div>
   <div class="bar">${p.legs.map(l => `<span style="background:${legCol(l)}">${esc(l.kind === 'sub' ? lbShort(l.no) : l.no)}</span>`).join('')}</div>
@@ -952,6 +975,8 @@ function kakaoH(el) {
       if (click) box.firstElementChild.addEventListener('click', e => { e.stopPropagation(); click(); });
       const ov = new K.CustomOverlay({ position: new K.LatLng(lat, lon), content: box, xAnchor: 0, yAnchor: 0, zIndex: 3 + (z || 0), clickable: !!click }); ov.setMap(m); ovs.push(ov); },
     clear() { ovs.forEach(o => o.setMap(null)); ovs = []; },
+    line(pts, color, dash, w, op) { const pl = new K.Polyline({ path: pts.map(p => new K.LatLng(p[0], p[1])), strokeWeight: w || 6, strokeColor: color, strokeOpacity: op == null ? .95 : op, strokeStyle: dash ? 'shortdash' : 'solid' }); pl.setMap(m); ovs.push(pl); },
+    bounds(pts) { const bd = new K.LatLngBounds(); pts.forEach(p => bd.extend(new K.LatLng(p[0], p[1]))); m.setBounds(bd, 30, 30, 30, 30); },
     fit(pts, me) { const bd = new K.LatLngBounds(); pts.forEach(p => bd.extend(new K.LatLng(p[0], p[1]))); m.setBounds(bd, 40, 40, 40, 40); m.setLevel(Math.max(2, Math.min(5, m.getLevel()))); m.setCenter(new K.LatLng(me.lat, me.lon)); },
     relayout() { const c = m.getCenter(); m.relayout(); m.setCenter(c); }, zoom: () => 20 - m.getLevel(), setZoom: z => m.setLevel(20 - z),
     go(lat, lon) { m.setLevel(3); m.panTo(new K.LatLng(lat, lon)); } };
@@ -960,7 +985,10 @@ function leafH(el) {
   const m = L.map(el, { zoomControl: false }); m.attributionControl.setPrefix(false);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m); const g = L.layerGroup().addTo(m);
   return { kind: 'leaflet', add(lat, lon, html, click, z) { const mk = L.marker([lat, lon], { icon: L.divIcon({ className: 'mk', html, iconSize: [0, 0] }), zIndexOffset: (z || 0) * 100, interactive: !!click }).addTo(g); if (click) mk.on('click', click); },
-    clear() { g.clearLayers(); }, fit(pts, me) { m.fitBounds(L.latLngBounds(pts), { padding: [40, 40] }); m.setView([me.lat, me.lon], Math.min(17, Math.max(15, m.getZoom()))); },
+    clear() { g.clearLayers(); },
+    line(pts, color, dash, w, op) { L.polyline(pts, { color, weight: w || 6, opacity: op == null ? .95 : op, dashArray: dash ? '2 8' : null, lineCap: 'round' }).addTo(g); },
+    bounds(pts) { m.fitBounds(L.latLngBounds(pts), { padding: [30, 30] }); },
+    fit(pts, me) { m.fitBounds(L.latLngBounds(pts), { padding: [40, 40] }); m.setView([me.lat, me.lon], Math.min(17, Math.max(15, m.getZoom()))); },
     relayout() { m.invalidateSize(); }, zoom: () => m.getZoom(), setZoom: z => m.setZoom(z),
     go(lat, lon) { m.setView([lat, lon], 17); } };
 }
