@@ -49,11 +49,17 @@ async function getData(o) {
 }
 
 /* 열차·버스 그림 (DrawContext) */
+/* 열차 모양 (앱 C안과 같게 — 서이사님): 노선 색보다 진하게 + 흰 테두리·그림자 → 같은 색 선 위에서도 보이게.
+   테두리·그림자는 모양을 조금씩 옮겨 칠해서 만듦(Scriptable 선 그리기 없이) */
 function trainImg(hex, faceRight) {
-  const c = new DrawContext(); c.size = new Size(27, 14); c.opaque = false; c.respectScreenScale = true;
-  const X = x => faceRight ? x : 27 - x, poly = pts => { const p = new Path(); p.move(new Point(X(pts[0][0]), pts[0][1])); pts.slice(1).forEach(([x, y]) => p.addLine(new Point(X(x), y))); p.closeSubpath(); return p; };
-  c.setFillColor(new Color(hex)); c.addPath(poly([[2, 2], [17, 2], [22, 4], [25, 9], [25, 12], [2, 12]])); c.fillPath();
-  c.setFillColor(Color.white()); [[4, 4], [9, 4], [14, 4]].forEach(([x, y]) => { c.addPath(poly([[x, y], [x + 3.5, y], [x + 3.5, y + 3], [x, y + 3]])); c.fillPath(); });
+  const c = new DrawContext(); c.size = new Size(31, 18); c.opaque = false; c.respectScreenScale = true;
+  const X = x => faceRight ? x : 31 - x, poly = (pts, dx, dy) => { const p = new Path(); p.move(new Point(X(pts[0][0] + dx), pts[0][1] + dy)); pts.slice(1).forEach(([x, y]) => p.addLine(new Point(X(x + dx), y + dy))); p.closeSubpath(); return p; };
+  const body = [[4, 3], [19, 3], [24, 5], [27, 10], [27, 13], [4, 13]];
+  const dark = n => Math.round(parseInt(hex.slice(n, n + 2), 16) * 0.7).toString(16).padStart(2, "0");
+  c.setFillColor(new Color("#000000", 0.28)); c.addPath(poly(body, 0, 1.6)); c.fillPath();
+  c.setFillColor(Color.white()); [[-1.3, 0], [1.3, 0], [0, -1.3], [0, 1.3], [-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dy]) => { c.addPath(poly(body, dx, dy)); c.fillPath(); });
+  c.setFillColor(new Color("#" + dark(1) + dark(3) + dark(5))); c.addPath(poly(body, 0, 0)); c.fillPath();
+  c.setFillColor(Color.white()); [[6, 5], [11, 5], [16, 5]].forEach(([x, y]) => { c.addPath(poly([[x, y], [x + 3.5, y], [x + 3.5, y + 3], [x, y + 3]], 0, 0)); c.fillPath(); });
   return c.getImage();
 }
 /* 노선 띠: 앱과 같은 규칙 — 가운데 이 역, 양쪽 3역, 열차는 이 역 쪽을 향함 */
@@ -64,7 +70,7 @@ function strip(p, ln, width) {
   const cellOf = x => Math.sign(x) * Math.min(W, Math.ceil(Math.abs(x)));
   const pick = goR => { const at = {}, lab = {}; (ln.tr || []).filter(t => !!t.goR === goR).sort((a, b) => Math.abs(a.x) - Math.abs(b.x)).forEach(t => { const k = cellOf(t.x); if (at[k]) return; at[k] = t; lab[k] = !lab[k - 1] && !lab[k + 1]; }); return { at, lab }; };
   const U = pick(true), D = pick(false);
-  const icon = (st, t) => { st.addSpacer(); if (t) { const im = st.addImage(trainImg(hex, t.goR)); im.imageSize = new Size(20, 10);
+  const icon = (st, t) => { st.addSpacer(); if (t) { const im = st.addImage(trainImg(hex, t.goR)); im.imageSize = new Size(22, 13);
       if (t.exp) { const e = st.addStack(); e.backgroundColor = new Color("#E5342A"); e.cornerRadius = 4; e.setPadding(0, 2, 0, 2); txt(e, "급", 7, Color.white(), "b"); } } st.addSpacer(); };
   const label = (st, t, on) => { st.addSpacer(); txt(st, t && on ? t.lbl : " ", 9.5, C.ink, "b", 0.5); st.addSpacer(); };
   const row = hstack(p); row.topAlignContent();
@@ -72,13 +78,13 @@ function strip(p, ln, width) {
     const k = i - W, u = U.at[k], d = D.at[k];
     const c = vstack(row); c.size = new Size(cw, 0); c.centerAlignContent();
     const ul = hstack(c); ul.size = new Size(cw, 11); label(ul, u, U.lab[k]);
-    const ui = hstack(c); ui.size = new Size(cw, 11); icon(ui, u);
+    const ui = hstack(c); ui.size = new Size(cw, 13); icon(ui, u);
     const mid = hstack(c); mid.size = new Size(cw, 9);
     const l1 = mid.addStack(); l1.size = new Size((cw - 9) / 2, 3); l1.backgroundColor = i === 0 || !name ? none : col;
     const dot = mid.addStack(); dot.size = new Size(9, 9); dot.cornerRadius = 4.5; dot.backgroundColor = k === 0 ? col : name ? C.track : none;
     const l2 = mid.addStack(); l2.size = new Size((cw - 9) / 2, 3); l2.backgroundColor = i === n - 1 || !name ? none : col;
     const nm = hstack(c); nm.size = new Size(cw, 12); nm.addSpacer(); txt(nm, name ? (k !== 0 && name.length > 4 ? name.slice(0, 3) + "…" : name) : " ", k === 0 ? 10 : 9, k === 0 ? C.ink : C.sub, k === 0 ? "b" : "r", 0.6); nm.addSpacer();
-    const di = hstack(c); di.size = new Size(cw, 11); icon(di, d);
+    const di = hstack(c); di.size = new Size(cw, 13); icon(di, d);
     const dl = hstack(c); dl.size = new Size(cw, 11); label(dl, d, D.lab[k]);
   });
 }
