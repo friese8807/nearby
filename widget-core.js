@@ -57,25 +57,33 @@ function trainImg(hex, faceRight) {
   return c.getImage();
 }
 /* 노선 띠: 앱과 같은 규칙 — 가운데 이 역, 양쪽 3역, 열차는 이 역 쪽을 향함 */
+/* 노선 띠 (앱 X안과 같게 — 서이사님): 오른쪽 방면으로 가는 열차는 선 위, 왼쪽 방면으로 가는 열차는 역 이름 아래.
+   글이 옆 칸과 겹치면 가까운 열차만 글(먼 열차는 모양만) — 높이가 늘 같게 */
 function strip(p, ln, width) {
   const n = ln.st.length, W = (n - 1) / 2, cw = Math.floor(width / n), hex = lcHex(ln.n), col = new Color(hex), none = new Color("#000000", 0);
   const cellOf = x => Math.sign(x) * Math.min(W, Math.ceil(Math.abs(x)));
+  const pick = goR => { const at = {}, lab = {}; (ln.tr || []).filter(t => !!t.goR === goR).sort((a, b) => Math.abs(a.x) - Math.abs(b.x)).forEach(t => { const k = cellOf(t.x); if (at[k]) return; at[k] = t; lab[k] = !lab[k - 1] && !lab[k + 1]; }); return { at, lab }; };
+  const U = pick(true), D = pick(false);
+  const icon = (st, t) => { st.addSpacer(); if (t) { const im = st.addImage(trainImg(hex, t.goR)); im.imageSize = new Size(20, 10);
+      if (t.exp) { const e = st.addStack(); e.backgroundColor = new Color("#E5342A"); e.cornerRadius = 4; e.setPadding(0, 2, 0, 2); txt(e, "급", 7, Color.white(), "b"); } } st.addSpacer(); };
+  const label = (st, t, on) => { st.addSpacer(); txt(st, t && on ? t.lbl : " ", 9.5, C.ink, "b", 0.5); st.addSpacer(); };
   const row = hstack(p); row.topAlignContent();
   ln.st.forEach((name, i) => {
-    const k = i - W, t = (ln.tr || []).find(a => cellOf(a.x) === k);
+    const k = i - W, u = U.at[k], d = D.at[k];
     const c = vstack(row); c.size = new Size(cw, 0); c.centerAlignContent();
-    const top = hstack(c); top.size = new Size(cw, 12); top.addSpacer(); txt(top, t ? t.lbl : " ", 10, C.ink, "b", 0.5); top.addSpacer();
-    const tr = hstack(c); tr.size = new Size(cw, 13); tr.addSpacer();
-    if (t) { const im = tr.addImage(trainImg(hex, t.goR)); im.imageSize = new Size(22, 11);
-      if (t.exp) { const e = tr.addStack(); e.backgroundColor = new Color("#E5342A"); e.cornerRadius = 4; e.setPadding(0, 2, 0, 2); txt(e, "급", 7.5, Color.white(), "b"); } }
-    tr.addSpacer();
+    const ul = hstack(c); ul.size = new Size(cw, 11); label(ul, u, U.lab[k]);
+    const ui = hstack(c); ui.size = new Size(cw, 11); icon(ui, u);
     const mid = hstack(c); mid.size = new Size(cw, 9);
     const l1 = mid.addStack(); l1.size = new Size((cw - 9) / 2, 3); l1.backgroundColor = i === 0 || !name ? none : col;
     const dot = mid.addStack(); dot.size = new Size(9, 9); dot.cornerRadius = 4.5; dot.backgroundColor = k === 0 ? col : name ? C.track : none;
     const l2 = mid.addStack(); l2.size = new Size((cw - 9) / 2, 3); l2.backgroundColor = i === n - 1 || !name ? none : col;
-    const bot = hstack(c); bot.size = new Size(cw, 13); bot.addSpacer(); txt(bot, name ? (k !== 0 && name.length > 4 ? name.slice(0, 3) + "…" : name) : " ", k === 0 ? 10.5 : 9.5, k === 0 ? C.ink : C.sub, k === 0 ? "b" : "r", 0.6); bot.addSpacer();
+    const nm = hstack(c); nm.size = new Size(cw, 12); nm.addSpacer(); txt(nm, name ? (k !== 0 && name.length > 4 ? name.slice(0, 3) + "…" : name) : " ", k === 0 ? 10 : 9, k === 0 ? C.ink : C.sub, k === 0 ? "b" : "r", 0.6); nm.addSpacer();
+    const di = hstack(c); di.size = new Size(cw, 11); icon(di, d);
+    const dl = hstack(c); dl.size = new Size(cw, 11); label(dl, d, D.lab[k]);
   });
 }
+/* 방면 줄: 오른쪽 방면은 위 띠, 왼쪽 방면은 아래 띠 (앱 X안과 같은 화살표) */
+function ends(p, ln) { const e = hstack(p); txt(e, "← " + ln.ends[0] + (/순환$/.test(ln.ends[0]) ? "" : " 방면"), 9, C.sub, "s", 0.6); e.addSpacer(); txt(e, ln.ends[1] + (/순환$/.test(ln.ends[1]) ? "" : " 방면") + " →", 9, C.sub, "s", 0.6); }
 const RUN_URL = (() => { try { return "scriptable:///run/" + encodeURIComponent(Script.name()) + "?refresh=1"; } catch (e) { return ""; } })();
 function refreshBtn(p, when) { const b = p.addStack(); if (RUN_URL) b.url = RUN_URL; b.centerAlignContent(); b.backgroundColor = C.pill; b.cornerRadius = 10; b.setPadding(2, 8, 2, 8); txt(b, "↻ " + when, 11, C.pillInk, "s"); }
 /* 맨 위 줄: 역(또는 정류장) 이름 + 새로 고침 */
@@ -91,11 +99,11 @@ const buses = (b, n) => b ? b.arr.filter(a => !a.off).slice(0, n) : [];
 function medA(w, d, big) {
   const s = st0(d), ln = s && s.lines.find(l => l.st) || (s || {}).lines && s.lines[0];
   if (ln) { head(w, `${s.name}역 · ${s.dist}m`, lcHex(ln.n), short(ln.n), d); w.addSpacer(2); if (ln.st) strip(w, ln, MED_W);
-    const e = hstack(w); txt(e, "‹ " + ln.ends[0], 9.5, C.sub, "s"); e.addSpacer(); txt(e, ln.ends[1] + " ›", 9.5, C.sub, "s"); }
+    ends(w, ln); }
   if (big) {   // 큰 위젯: 같은 역 다른 노선, 없으면 다음 가까운 역 띠를 하나 더
     const L2 = s && s.lines.filter(l => l.st && l !== ln)[0], s2 = !L2 && (d.subway || []).filter(x => x !== s && x.lines.some(l => l.st))[0], ln2 = L2 || (s2 && s2.lines.find(l => l.st));
     if (ln2) { w.addSpacer(10); const h = hstack(w); badge(h, short(ln2.n), lcHex(ln2.n), 11); h.addSpacer(5); txt(h, `${(s2 || s).name}역${s2 ? " · " + s2.dist + "m" : ""}`, 13, C.ink, "b"); h.addSpacer(); w.addSpacer(2);
-      strip(w, ln2, MED_W); const e = hstack(w); txt(e, "‹ " + ln2.ends[0], 9.5, C.sub, "s"); e.addSpacer(); txt(e, ln2.ends[1] + " ›", 9.5, C.sub, "s"); }
+      strip(w, ln2, MED_W); ends(w, ln2); }
   }
   w.addSpacer();
   if (big) {   // 큰 위젯 버스: 정류장 두 곳, 버스마다 칸(번호·분·몇 정거장 전) — 빈 칸 없이
