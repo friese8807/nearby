@@ -233,7 +233,6 @@ button{touch-action:manipulation}
 .dg>div{display:grid;grid-template-columns:20px 1fr;gap:0 6px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
 .dg b{color:var(--p-go-ink)}.dg .no b,.dg .no span{color:var(--p-stop-ink)}
 .dg small{grid-column:2;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
-.vline .st.cut{min-height:26px;color:var(--muted)}.vline .st.cut::before{background:repeating-linear-gradient(var(--lc) 0 4px,transparent 4px 8px)}
 /* 기차·주차장·따릉이 */
 .pr,.br2{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;min-width:0}
 .pr:first-of-type,.br2:first-of-type{margin-top:8px}
@@ -284,21 +283,25 @@ button{touch-action:manipulation}
 .bR .ln i{position:relative;width:9px;height:9px;border-radius:50%;background:var(--solid);border:2px solid var(--bc)}.bR .ln i.me{width:15px;height:15px;background:var(--bc)}
 .bR .ln span{position:absolute;top:-1px;transform:translateX(-50%);color:var(--bc)}.bR .ln span svg{width:22px;height:17px;display:block;filter:drop-shadow(0 0 1.5px var(--solid))}
 .bR .ln em{position:absolute;right:-30px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11.5px;font-weight:800}
+/* 버스 노선 화면 (A안) */
+.rh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;background:var(--solid);padding:2px 0 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.rh .bn.big{background:var(--bc);font-size:17px;height:34px;min-width:64px;border-radius:10px}
+.rh .gr{flex:1;min-width:0}.rh .t{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rh .s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh .nx{text-align:right;flex:none}.rh .nx b{display:block;font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}.rh .nx b.soon{color:var(--p-stop-ink)}.rh .nx small{font-size:11.5px;color:var(--muted)}
+.ra .s{position:relative;display:flex;align-items:center;gap:12px;min-height:46px;padding-left:40px}
+.ra .s::before{content:"";position:absolute;left:17px;top:0;bottom:0;width:5px;background:var(--bc)}
+.ra .s:first-child::before{top:50%}.ra .s.past::before{background:repeating-linear-gradient(var(--line) 0 4px,transparent 4px 8px);bottom:50%}
+.ra .s>i{position:absolute;left:12px;top:50%;margin-top:-7.5px;width:15px;height:15px;border-radius:50%;background:var(--solid);border:3px solid var(--bc)}
+.ra .s>i.bus{left:5px;width:29px;height:24px;margin-top:-12px;border-radius:8px;background:var(--bc);border:2px solid var(--solid);color:#fff;display:grid;place-items:center;z-index:1;box-shadow:0 1px 4px rgba(0,0,0,.25)}.ra .s>i.bus svg{width:19px;height:15px}
+.ra .s.me>i{width:22px;height:22px;left:8.5px;margin-top:-11px;background:var(--bc);box-shadow:0 0 0 4px color-mix(in srgb,var(--bc) 25%,transparent)}
+.ra .w{flex:1;min-width:0;display:flex;flex-direction:column;padding:5px 0}.ra .w b{font-size:14.5px;font-weight:600}.ra .s.me .w b{font-weight:900}.ra .w small{font-size:11.5px;color:var(--muted)}
+.ra .w em{font-style:normal;font-size:12px;font-weight:800;color:var(--bc);margin-top:1px}
+.ra .here{flex:none;font-size:12px;font-weight:800;color:#fff;background:var(--bc);border-radius:999px;padding:3px 9px}
+.ra .s.cut{min-height:24px}.ra .s.cut>i{display:none}.ra .s.cut span{color:var(--muted)}
 /* 시트: 역 상세·버스 노선 */
 .sh h2{margin:0;font-size:20px}
 .sh .hd{margin-bottom:6px}
 .sh .stx{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
-.vline{position:relative;margin:6px 0 4px;padding-left:4px}
-.vline .st{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding-left:34px}
-.vline .st::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:4px;background:var(--lc)}
-.vline .st:first-child::before{top:50%}.vline .st:last-child::before{bottom:50%}
-.vline .st i{position:absolute;left:8px;top:50%;margin-top:-7px;width:14px;height:14px;border-radius:50%;background:var(--solid);border:3px solid var(--lc)}
-.vline .st.me i{width:20px;height:20px;left:5px;margin-top:-10px;background:var(--lc)}
-.vline .st span{font-size:14.5px}.vline .st.me span{font-weight:800}
-.vline .st.past span{color:var(--muted)}
-.vline .st .bz{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--lc);color:#fff;border-radius:999px;padding:3px 9px 3px 6px;font-size:12px;font-weight:800}
-.vline .st .bz svg{width:18px;height:14px}
-.vline .st .bz small{font-weight:600;opacity:.9}
 .lvl{margin-top:8px}
 .lvl h4{margin:12px 0 2px;font-size:12.5px;color:var(--muted)}
 .lvl .lv{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;min-width:0}
@@ -651,7 +654,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796091219';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796092466';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -723,8 +726,8 @@ const XFER_DEMO = { list: [
   { line: '9호선', from: '9호선 → 공항철도 인천공항 방면', to: '공항철도 인천공항 방면', steps: ['9호선 승강장 엘리베이터 이용', '지하 1층 대합실로 이동', '공항철도 인천공항 방면 엘리베이터 이용', '공항철도 인천공항 방면 승강장 도착'].map(d => ({ t: '', d })) },
   { line: '공항철도', from: '공항철도 → 9호선 개화 방면', to: '9호선 개화 방면', steps: ['공항철도 승강장 엘리베이터 이용', '지하 1층 대합실로 이동', '9호선 엘리베이터 이용', '9호선 개화 방면 승강장 도착'].map(d => ({ t: '', d })) },
   { line: '공항철도', from: '공항철도 → 9호선 중앙보훈병원 방면', to: '9호선 중앙보훈병원 방면', steps: ['공항철도 승강장 엘리베이터 이용', '지하 1층 대합실로 이동', '9호선 엘리베이터 이용', '9호선 중앙보훈병원 방면 승강장 도착'].map(d => ({ t: '', d })) }] };
-const ROUTE_DEMO = { from: '개화역', to: '혜화동', more: [true, true], me: 7, stops: ['개화역', '방화동', '공항시장', '신방화역', '마곡역', '서울식물원', '마곡엠밸리', '마곡나루역', '양천향교역', '가양역', '증미역', '등촌역'],
-  buses: [{ at: 6, plate: '서울74사1234', low: true }, { at: 1, plate: '서울74사5678' }] };
+const ROUTE_DEMO = { from: '개화역', to: '혜화동', more: [true, true], me: 9, stops: ['개화역1번출구.개화검문소', '개화산역2번출구', '한서고등학교.방화사거리', '방화동동부센트레빌아파트', '방화2단지아파트', '서남환경공원.마곡청구아파트', '서남물재생센터', '마곡실내배드민턴장', '겸재정선미술관.서울식물원', '양천향교역8번출구.양천초교', '가양동문화공원', '가양동탑산문화공원', '등촌동대림아파트', 'SBS공개홀'],
+  buses: [{ at: 7, plate: '서울74사1234', low: true }, { at: 2, plate: '서울74사5678', low: true, crowd: '혼잡' }] };
 
 /* ── 서버 ── */
 let api = async (action, payload = {}) => {
@@ -958,10 +961,19 @@ async function openRoute(rid, bid) {
   let R; try { R = await api('route', { src: b.src || S.data.src, rid, stop: b.id, ord: r.ord, name: b.name, city: b.city }); } catch (e) { R = { err: e.message }; }
   if (!sheet.isOpen) return;
   if (!R.stops) { SB().querySelector('.ak-empty').textContent = '노선 정보를 받지 못했어요' + (R.err ? ` (${R.err})` : ''); return; }
-  const at = {}; R.buses.forEach(x => (at[x.at] = at[x.at] || []).push(x));
-  SB().innerHTML = head(`${R.from} ↔ ${R.to} · ${busMin(r)}${r.left ? ' · ' + busLeft(r) : ''}`) + (R.err ? `<p class="lnote warn">${esc(R.err)}</p>` : '') + `
-    <div class="vline" style="--lc:${bcOf(r.type, b.src)}">${R.more[0] ? '<div class="st cut"><span>⋮</span></div>' : ''}${R.stops.map((s, k) => `<div class="st${k === R.me ? ' me' : ''}${k > R.me && R.me >= 0 ? ' past' : ''}"><i></i><span>${esc(s)}</span>${(at[k] || []).map(x => `<span class="bz">${BUS_SVG}${k < R.me ? `${R.me - k}정거장 전` : k === R.me ? '도착' : '지나감'}${x.low ? ' <small>저상</small>' : ''}${x.crowd ? ` <small>${esc(x.crowd)}</small>` : ''}</span>`).join('')}</div>`).join('')}${R.more[1] ? '<div class="st cut"><span>⋮</span></div>' : ''}</div>`;
-  const me = SB().querySelector('.st.me'); if (me && me.offsetTop > SB().clientHeight * .7) SB().scrollTop = me.offsetTop - SB().clientHeight / 2;
+  const c = bcOf(r.type, b.src), mi = R.me, nm = t => { const p = String(t).split('.'); return `<b>${esc(p[0])}</b>${p[1] ? `<small>${esc(p.slice(1).join('.'))}</small>` : ''}`; };
+  const B = R.buses.filter(x => mi < 0 || x.at <= mi).sort((p, q) => q.at - p.at).map(x => ({ ...x, left: mi - x.at, min: ((r.pos || []).find(p => p.left === mi - x.at) || {}).min }));
+  const hd2 = `<div class="rh" style="--bc:${c}"><span class="bn big">${esc(r.no)}</span><div class="gr"><div class="t">${esc(R.from)} ↔ ${esc(R.to)}</div><div class="s">${esc(b.name.split('.')[0])}${b.dir ? ' · ' + esc(b.dir) : ''}</div></div>
+    <div class="nx"><b class="${r.min <= 3 ? 'soon' : ''}">${busMin(r)}</b><small>${esc(busLeft(r))}${r.next ? ` · 다음 ${r.next}분` : ''}</small></div></div>`;
+  let body = '';
+  {   /* A안(서이사님 고름): 노선 선 위 정류장 자리에 버스, 내 정류장 뒤는 한 줄로 접기 */
+    const end = mi < 0 ? R.stops.length : mi + 1, at = {}; B.forEach(x => (at[x.at] = at[x.at] || []).push(x));
+    body = `<div class="ra" style="--bc:${c}">${R.more[0] ? '<div class="s cut"><i></i><span>⋮</span></div>' : ''}${R.stops.slice(0, end).map((t, k) => { const h = at[k];
+      return `<div class="s${k === mi ? ' me' : ''}${h ? ' has' : ''}">${h ? `<i class="bus">${BUS_SVG}</i>` : '<i></i>'}<div class="w">${nm(t)}${h ? h.map(x => `<em>${x.left ? x.left + '정거장 전' : '도착'}${x.min ? ' · ' + x.min + '분' : ''}${x.low ? ' · 저상' : ''}${x.crowd ? ' · ' + esc(x.crowd) : ''}</em>`).join('') : ''}</div>${k === mi ? '<span class="here">여기</span>' : ''}</div>`; }).join('')}
+      ${mi >= 0 && mi < R.stops.length - 1 ? `<div class="s past"><i></i><div class="w"><small>그다음 ${esc(R.stops[mi + 1].split('.')[0])} 등 ${R.stops.length - mi - 1}곳${R.more[1] ? ' 이상' : ''}</small></div></div>` : ''}</div>`;
+  }
+  SB().innerHTML = hd2 + (R.err ? `<p class="lnote warn">${esc(R.err)}</p>` : '') + body;
+  const me = SB().querySelector('.ra .s.me'); if (me && me.offsetTop > SB().clientHeight * .7) SB().scrollTop = me.offsetTop - SB().clientHeight / 2;
 }
 
 const tabs = AppKit.tabs({
