@@ -1,7 +1,7 @@
 // NEARBY_WIDGET — 내 주변 실시간 위젯 본체 (Scriptable 앱용)
 // 로더가 실행될 때마다 이 파일을 새로 받아 씁니다. 여기만 고쳐서 올리면 모든 폰의 위젯이 바뀝니다.
 // 모양: A안 — 앱과 같은 노선 띠(열차 위치) + 아래 정류장 버스 한 줄씩. 작은·큰·잠금 화면도 같은 방식
-// 위치: 휴대폰 위치(Location.current, 100m 정확도) → 서버 near. 위젯 매개변수(길게 눌러 편집 → Parameter)에 역 이름을 적으면 그 역 기준.
+// 위치: 휴대폰 위치(Location.current, 100m 정확도) → 서버 near. 위젯 매개변수(길게 눌러 편집 → Parameter)에 즐겨찾기 이름을 적으면 그 한 곳만(서버 favs, 역 = 노선 띠 B안, 정류장 = 점 줄 B안), 역 이름이면 그 역 기준.
 
 const APP_URL = "https://friese8807.github.io/nearby/";
 const DARK = (() => { try { return Device.isUsingDarkAppearance(); } catch (e) { return false; } })();
@@ -31,15 +31,15 @@ function badge(p, s, hex, size) { const b = p.addStack(); b.backgroundColor = ne
 
 /* 자료: 위치 → 서버 near. 실패하면 마지막 값을 '오프라인'으로 */
 async function getData(o) {
-  const fm = FileManager.local(), path = fm.joinPath(fm.cacheDirectory(), "nearby-widget.json");
+  const fm = FileManager.local(), path = fm.joinPath(fm.cacheDirectory(), "nearby-widget" + (o.pin ? "-" + (o.pin.id || o.pin.n || "") : o.st ? "-" + o.st : "") + ".json");
   let d = null, stale = false;
   try {
     if (!o.srv || !o.tok) throw new Error("no server");
     let at = o.at || null;
-    if (!at && !o.st) { Location.setAccuracyToHundredMeters(); const L = await Location.current(); at = { lat: L.latitude, lon: L.longitude }; }
+    if (!at && !o.st && !o.pin) { Location.setAccuracyToHundredMeters(); const L = await Location.current(); at = { lat: L.latitude, lon: L.longitude }; }
     const r = new Request(o.srv); r.method = "POST"; r.timeoutInterval = o.fresh ? 25 : 12;
     r.headers = { "Content-Type": "text/plain;charset=utf-8" };
-    r.body = JSON.stringify(Object.assign({ action: "near", token: o.tok, r: 700, w: 1 }, at || {}, o.st ? { st: o.st } : {}));
+    r.body = JSON.stringify(o.pin ? { action: "favs", token: o.tok, items: [o.pin] } : Object.assign({ action: "near", token: o.tok, r: 700, w: 1 }, at || {}, o.st ? { st: o.st } : {}));
     const j = await r.loadJSON();
     if (j && j.ok) { d = j.data; fm.writeString(path, JSON.stringify(d)); }
   } catch (e) { d = null; }
@@ -177,6 +177,79 @@ function accessory(w, d, fam) {
   if (ba) txt(w, `🚌 ${ba.no} ${busMin(ba)}`, 11, WH(0.9), "s", 0.6);
 }
 
+/* ── 즐겨찾기 한 곳 고정 위젯 (서이사님 고름: 역 = B안 노선 띠, 정류장 = B안 점 줄) — 위젯 매개변수에 즐겨찾기 이름 ── */
+const pinLine = s => (s.lines || []).find(l => (l.dirs || []).some(x => x.arr && x.arr.length)) || (s.lines || [])[0];
+const dirNm = x => x.dir + (/순환$|방면$/.test(x.dir) ? "" : " 방면");
+const trMin = a => { const m = /^(\d+)분/.exec((a || {}).lbl || ""); return m ? +m[1] : /곧|도착/.test((a || {}).lbl || "") ? 0 : null; };
+const minCol = (m, hex) => m != null && m <= 3 ? C.red : hex ? new Color(hex) : C.big;
+function pinHead(w, d, title, left) { const h = hstack(w); left(h); txt(h, title, 14, C.ink, "b", 0.6); h.addSpacer(); refreshBtn(h, d.when); return h; }
+/* 역: 노선 띠 + (큰 위젯) 방면별 칸·다른 노선 */
+function pinStation(w, s, d, fam) {
+  const ln = pinLine(s), hex = lcHex(ln.n), big = fam === "large", dirs = (ln.dirs || []).slice(0, 2);
+  if (fam === "small") {
+    const h = hstack(w); badge(h, short(ln.n), hex, 10); h.addSpacer(4); txt(h, s.name, 13, C.ink, "b", 0.6); h.addSpacer(); w.addSpacer(2);
+    dirs.forEach(x => { txt(w, dirNm(x), 9.5, C.sub, "s", 0.6); const r = hstack(w); r.bottomAlignContent();
+      (x.arr || []).slice(0, 2).forEach((a, i) => { if (i) r.addSpacer(6); txt(r, a.lbl, i ? 13 : 20, i ? C.sub : minCol(trMin(a), hex), i ? "b" : "h", 0.5); });
+      if (!(x.arr || []).length) txt(r, "운행 끝", 13, C.sub, "s"); r.addSpacer(); w.addSpacer(3); });
+    w.addSpacer(); const t = hstack(w); txt(t, d.when, 9.5, C.sub); t.addSpacer(); return;
+  }
+  pinHead(w, d, s.name + "역", h => { badge(h, short(ln.n), hex, 11); h.addSpacer(5); }); w.addSpacer(big ? 6 : 4);
+  if (ln.st) { strip(w, ln, MED_W); ends(w, ln); }
+  else dirs.forEach(x => { const r = hstack(w); txt(r, dirNm(x), 11, C.sub, "s", 0.6); r.addSpacer(); txt(r, (x.arr || []).slice(0, 2).map(a => a.lbl).join(" · ") || "운행 끝", 15, C.ink, "h", 0.6); w.addSpacer(4); });
+  if (!big) { w.addSpacer(); return; }
+  const cw = Math.floor((MED_W - 8) / 2);
+  const cards = (L, n) => { const r = hstack(w); r.topAlignContent(); (L.dirs || []).slice(0, 2).forEach((x, k) => { if (k) r.addSpacer(8);
+      const c = vstack(r); c.size = new Size(cw, 0); c.backgroundColor = C.soft; c.cornerRadius = 10; c.setPadding(6, 8, 6, 8);
+      txt(c, (k ? "" : "← ") + dirNm(x) + (k ? " →" : ""), 10.5, C.sub, "s", 0.6); c.addSpacer(2);
+      (x.arr || []).slice(0, n).forEach((a, i) => { const q = hstack(c); txt(q, a.lbl, i ? 13 : 17, i ? C.ink : minCol(trMin(a), lcHex(L.n)), i ? "b" : "h", 0.6); q.addSpacer(); txt(q, a.at || a.term || "", 10, C.sub, "r", 0.5); if (i < n - 1) c.addSpacer(2); });
+      if (!(x.arr || []).length) txt(c, "운행 끝", 12, C.sub, "s"); }); r.addSpacer(); };
+  w.addSpacer(8); cards(ln, 2);
+  const o = (s.lines || []).filter(l => l !== ln && (l.dirs || []).length)[0];
+  if (o) { w.addSpacer(8); const h = hstack(w); badge(h, short(o.n), lcHex(o.n), 10); h.addSpacer(); w.addSpacer(3); cards(o, 1); }
+  w.addSpacer();
+}
+/* 정류장: 버스마다 한 줄 — 번호 · 남은 정거장 점(오른쪽 끝 = 이 정류장) · 분 */
+function dotRow(r, a, size) {
+  const L = Math.min(a.left || 0, 8), bc = new Color(bcHex(a.type));
+  for (let k = 8; k >= 1; k--) { const dt = r.addStack(); dt.size = new Size(size, size); dt.cornerRadius = size / 2; dt.backgroundColor = k === L ? bc : C.track; r.addSpacer(size * 0.43); }
+  const me = r.addStack(); me.size = new Size(size + 2, size + 2); me.cornerRadius = size / 2 + 1; me.backgroundColor = C.ink;
+}
+function pinStop(w, b, d, fam) {
+  const big = fam === "large", A = buses(b, big ? 9 : fam === "small" ? 3 : 4);
+  if (fam === "small") {
+    const h = hstack(w); const im = h.addImage(busImg(bcHex((A[0] || {}).type))); im.imageSize = new Size(14, 12); h.addSpacer(3); txt(h, b.name, 12, C.ink, "b", 0.5); h.addSpacer(); w.addSpacer(4);
+    A.forEach((a, i) => { if (i) w.addSpacer(4); const r = hstack(w); badge(r, a.no, bcHex(a.type), 10); r.addSpacer(); txt(r, busMin(a), 14, minCol(a.min), "h", 0.6); });
+    if (!A.length) txt(w, "오는 버스 없음", 12, C.sub, "s");
+    w.addSpacer(); const t = hstack(w); txt(t, d.when, 9.5, C.sub); t.addSpacer(); return;
+  }
+  pinHead(w, d, b.name + (b.dir ? " → " + b.dir.replace(/ 방면$/, "") : ""), h => { const im = h.addImage(busImg(bcHex((A[0] || {}).type))); im.imageSize = new Size(16, 14); h.addSpacer(4); });
+  w.addSpacer(big ? 8 : 5);
+  A.forEach((a, i) => { if (i) w.addSpacer(big ? 7 : 4); const r = hstack(w); const nb = hstack(r); nb.size = new Size(big ? 74 : 64, 0); badge(nb, a.no, bcHex(a.type), 11); nb.addSpacer();
+    dotRow(r, a, 7); r.addSpacer(); if (big && a.next) { txt(r, "다음 " + a.next + "분", 10, C.sub); r.addSpacer(6); }
+    txt(r, busMin(a), big ? 16 : 14, a.min <= 3 ? C.red : C.ink, "h"); });
+  if (!A.length) txt(w, "지금 오는 버스가 없어요", 12, C.sub, "s");
+  w.addSpacer();
+}
+/* 잠금 화면 (한 색): 위 한 줄 이름, 아래 방면(번호)별 다음 두 대 */
+function pinLock(w, d, fam) {
+  const s = (d.subway || [])[0], b = (d.bus || [])[0], ln = s && pinLine(s), dirs = ln ? (ln.dirs || []).slice(0, 2) : [], A = b ? buses(b, 3) : [], name = s ? s.name : b ? b.name : "";
+  if (fam === "accessoryInline") { txt(w, `${name} ` + (s ? dirs.map(x => `${x.dir.slice(0, 3)} ${(x.arr[0] || {}).lbl || "–"}`) : A.slice(0, 2).map(a => `${a.no} ${busMin(a)}`)).join(" · "), 12, WH(1)); return; }
+  if (fam === "accessoryCircular") {
+    const a = s ? ((dirs.find(x => x.arr[0]) || {}).arr || [])[0] : A[0];
+    w.addSpacer(); const c0 = hstack(w); c0.addSpacer(); txt(c0, s ? short(ln.n) : a ? a.no : "버스", 9, WH(0.7), "s", 0.5); c0.addSpacer();
+    const c = hstack(w); c.addSpacer(); txt(c, a ? (s ? a.lbl : busMin(a)) : "–", 14, WH(1), "h", 0.4); c.addSpacer();
+    const n = hstack(w); n.addSpacer(); txt(n, name, 8.5, WH(0.7), "s", 0.5); n.addSpacer(); w.addSpacer(); return;
+  }
+  txt(w, (s ? "🚇 " + name + " · " + short(ln.n) : "🚌 " + name), 11, WH(0.75), "s", 0.6);
+  (s ? dirs.map(x => [x.dir, (x.arr || []).slice(0, 2).map(a => a.lbl).join(" · ") || "–"]) : A.slice(0, 2).map(a => [a.no, busMin(a) + (a.next ? " · " + a.next + "분" : "")]))
+    .forEach(([k, val]) => { const r = hstack(w); txt(r, k, 10.5, WH(0.7), "s", 0.5); r.addSpacer(); txt(r, val, 14, WH(1), "h", 0.5); });
+}
+function pinned(w, d, fam) {
+  if (fam.startsWith("accessory")) return pinLock(w, d, fam);
+  const s = (d.subway || [])[0], b = (d.bus || [])[0];
+  if (s) pinStation(w, s, d, fam); else if (b) pinStop(w, b, d, fam); else { txt(w, "고정한 곳", 13, C.ink, "b"); txt(w, d.err || "정보를 받지 못했어요", 11, C.sub); }
+}
+
 function setupHash(o) {
   if (!o || !o.srv || !o.tok) return "";
   try { return "#setup=" + Data.fromString(JSON.stringify({ url: o.srv, token: o.tok })).toBase64String().replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); } catch (e) { return ""; }
@@ -185,13 +258,18 @@ module.exports = async function (opts) {
   opts = opts || {};
   try { if ((args.queryParameters || {}).refresh) opts.fresh = true; } catch (e) {}
   const param = (() => { try { return String(args.widgetParameter || "").trim(); } catch (e) { return ""; } })();
-  if (param && !/^(small|medium|large|accessory)/.test(param)) opts.st = param.replace(/역$/, "");   // 위젯 매개변수 = 고정할 역 이름
+  if (param && !/^(small|medium|large|accessory)/.test(param)) {   // 위젯 매개변수 = 고정할 즐겨찾기 이름(역·정류장) 또는 역 이름
+    const key = param.replace(/\s/g, ""), F = opts.favs || [];
+    const f = F.find(x => (x.n || x.name || "").replace(/\s/g, "") === key) || F.find(x => (x.n || x.name || "").replace(/\s/g, "").replace(/역$/, "") === key.replace(/역$/, ""));
+    if (f) opts.pin = f; else opts.st = param.replace(/역$/, "");
+  }
   const fam = config.widgetFamily || opts.preview || "medium";
   const w = new ListWidget();
   w.url = APP_URL + "?via=widget" + setupHash(opts);
   if (fam.startsWith("accessory")) w.setPadding(1, 2, 1, 2); else { w.backgroundColor = new Color(C.bg); w.setPadding(12, 14, 12, 14); }
   const d = await getData(opts);
   if (!d) { txt(w, "내 주변 실시간", 13, C.ink, "b"); txt(w, opts.srv ? "불러오지 못했어요" : "앱 설정에서 코드를 다시 복사해 주세요", 11, C.sub); }
+  else if (opts.pin) pinned(w, d, fam);
   else if (fam.startsWith("accessory")) accessory(w, d, fam);
   else if (fam === "small") small(w, d); else if (fam === "large") large(w, d); else medA(w, d);
   w.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);   // 실제 새로 그리는 때는 아이폰이 정함(보통 5~15분)

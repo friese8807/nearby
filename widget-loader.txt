@@ -1,8 +1,9 @@
 // 내 주변 실시간 위젯 — Scriptable 앱에 이 글 전체를 붙여 넣어요. (처음 한 번만)
 // 앱 '설정 → 홈 화면 위젯'의 '코드 복사'로 받으면 아래 두 줄이 이미 채워져 있어요.
-// 특정 역으로 고정하려면: 홈 화면에서 위젯을 길게 눌러 '위젯 편집' → Parameter 에 역 이름(예: 기흥)을 적어요. 비우면 지금 위치예요.
+// 즐겨찾기 한 곳으로 고정하려면: 위젯을 길게 눌러 '위젯 편집' → Parameter 에 즐겨찾기 이름(앱 설정에 나옴)이나 역 이름(예: 기흥)을 적어요. 비우면 지금 위치예요.
 const SRV = "__SRV__";
 const TOK = "__TOK__";
+const FAVS = [] /*__FAVS__*/;   // 즐겨찾기(코드 복사 때 이 폰의 목록이 들어감)
 
 // ---- 아래는 고치지 않아요. 위젯 본체를 인터넷에서 받아 항상 최신으로 유지해요. ----
 const fm = module.filename.includes("Documents/iCloud") || module.filename.includes("Mobile Documents") ? FileManager.iCloud() : FileManager.local();
@@ -15,4 +16,4 @@ try {
   if (code.includes("NEARBY_WIDGET")) fm.writeString(core, code);   // 표식이 있을 때만 저장 (오류 페이지를 저장하지 않게)
 } catch (e) {}
 if (fm.isFileStoredIniCloud(core) && !fm.isFileDownloaded(core)) await fm.downloadFileFromiCloud(core);
-await importModule("nearby-widget-core")({ srv: SRV.startsWith("__") ? "" : SRV, tok: TOK.startsWith("__") ? "" : TOK });
+await importModule("nearby-widget-core")({ srv: SRV.startsWith("__") ? "" : SRV, tok: TOK.startsWith("__") ? "" : TOK, favs: FAVS });
