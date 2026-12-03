@@ -697,7 +697,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796132304';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796270677';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -755,7 +755,7 @@ const walk = m => `걸어서 ${Math.max(1, Math.round(m / 67))}분`;
 function ttRows(ln) {
   if (ln.none) return '<p class="lnote">실시간 정보가 없는 노선이에요</p>';
   if (!ln.tt) return '';
-  return `<div class="ttr">${(ln.dirs || []).map(d => `<div><small>${esc(d.dir)}행 방면</small>${d.arr.map(a => `<b>${esc(a.at)}</b><em>${esc(a.lbl)}</em>`).join('') || '<em>운행 끝</em>'}</div>`).join('')}</div><p class="lnote">시간표 기준 (이 지역은 실시간 위치를 주지 않아요)</p>`;
+  return `<div class="ttr">${(ln.dirs || []).map(d => `<div><small>${esc(d.dir)}행 방면</small>${d.arr.map(a => `<b>${esc(a.at)}</b><em>${esc(a.lbl)}</em>`).join('') || '<em>운행 끝</em>'}</div>`).join('')}</div><p class="lnote">${ln.note ? esc(ln.note) : '시간표 기준 (이 지역은 실시간 위치를 주지 않아요)'}</p>`;
 }
 
 /* ── 예시 자료: 서버 near 응답 그대로 (local-trip tests/nearby.test.cjs 의 가짜 자료로 만든 것, 평일 아침 마곡나루역 근처) ── */
