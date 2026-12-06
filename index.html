@@ -343,8 +343,8 @@ button{touch-action:manipulation}
 .ra .w em{font-style:normal;font-size:12px;font-weight:800;color:var(--bc);margin-top:1px}
 .ra .here{flex:none;font-size:12px;font-weight:800;color:#fff;background:var(--bc);border-radius:999px;padding:3px 9px}
 .ra .s:last-child::before{bottom:50%}.ra .s.gone .w,.ra .s.gone>i{opacity:.45}
-/* 지하철 노선 전체 (버스 노선 시트와 같은 모양): 열차는 가는 쪽을 향해 세로로, 나에게 오지 않는 열차는 흐리게 */
-.ra .s>i.tr{height:34px;margin-top:-17px;overflow:visible}.ra .s>i.tr svg{width:30px;height:16px;flex:none}.ra .s>i.tr.u svg{transform:rotate(-90deg)}.ra .s>i.tr.d svg{transform:rotate(90deg)}.ra .s>i.tr.op{opacity:.4}.ra .w em.op{color:var(--muted);font-weight:600}
+/* 지하철 노선 전체 (버스 노선 시트와 같은 모양): 열차는 C안(서이사님 고름) 노선 색 동그라미 안 ▲▼(가는 쪽), 나에게 오지 않는 열차는 흐리게 */
+.ra .s>i.tr{left:5px;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:color-mix(in srgb,var(--bc) 78%,#000);box-shadow:0 0 0 2.5px #fff,0 1px 4px rgba(0,0,0,.4);color:#fff;filter:none}.ra .s>i.tr svg{display:none}.ra .s>i.tr::after{content:"▲";font-style:normal;font-size:14px;font-weight:900}.ra .s>i.tr.d::after{content:"▼"}.ra .s>i.tr.op{opacity:.45}.ra .w em.op{color:var(--muted);font-weight:600}
 .ra .s.cut{min-height:24px}.ra .s.cut>i{display:none}.ra .s.cut span{color:var(--muted)}
 /* 시트: 역 상세·버스 노선 */
 .sh h2{margin:0;font-size:20px}
@@ -709,7 +709,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796519614';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796519950';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
