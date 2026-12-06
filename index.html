@@ -313,7 +313,8 @@ button{touch-action:manipulation}
 .lgs{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.lgs em{font-style:normal;color:var(--muted);font-size:13px}
 .pB .bar span .ak-ic{width:14px;height:14px;margin-right:3px;stroke:#fff;vertical-align:-2px}.pB .bar>span{display:flex!important;align-items:center;justify-content:center;gap:2px}
 .pB ol.syC li{padding-left:0}.pB ol.syC li::before{display:none}.pB .st2{display:inline-flex;align-items:center;gap:2px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--lc);border-radius:6px;padding:1px 6px 1px 4px;margin-right:6px;vertical-align:1px}.pB .st2 .ak-ic{width:12px;height:12px;stroke:#fff}
-.pmini{height:130px;margin:8px 0 4px;border-radius:14px}
+/* C안(서이사님 고름): 가장 빠른 첫 경로 지도만 크게, 나머지는 중간 */
+.pmini{height:170px;margin:8px 0 4px;border-radius:14px}.pB:not(.pB ~ .pB) .pmini{height:320px}
 /* 길 안내 지도 탈것: 내 주변 지도·위젯과 같게(서이사님) — 진한 노선 색 열차·버스 + 흰 테두리·그림자, 아래 번호·타는 곳 */
 .mk .pm .pv{display:block;transform:translate(-50%,-50%)}.mk .pm .pv svg{width:32px;height:17px;display:block;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 1px 3px rgba(0,0,0,.6))}.mk .pm .pv.b svg{width:28px;height:23px}
 .mk .pm em{top:0;transform:translate(-50%,12px);display:flex;align-items:center;gap:3px}.mk .pm em b{color:#fff;font-size:10.5px;font-weight:900;padding:0 5px;border-radius:6px}
@@ -698,7 +699,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796284743';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796519380';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -807,8 +808,8 @@ document.addEventListener('input', e => { const t = e.target; if (t.id !== 'sq')
 
 /* ── 목적지 길 안내: 지금 위치 → 고른 곳 (서버 path) ── */
 /* 길 안내 자료에는 버스 종류가 없어 번호 모양으로 짐작: 강서05·서대문06 = 마을, M·9○○○ = 광역, 4자리 = 지선, 3자리 = 간선, 2자리 = 순환 */
-const busType = no => { no = String(no); return /^[가-힣]+\d+(-\d+)?$/.test(no) ? '마을' : /^(M|9\d{3})/.test(no) ? '광역' : /^\d{4}/.test(no) ? '지선' : /^\d{3}$/.test(no) ? '간선' : /^\d{2}$/.test(no) ? '순환' : '일반'; };
-const legCol = l => l.kind === 'sub' ? lcOf(l.no) : bcOf(l.type || busType(l.no));
+const busType = no => { no = String(no); return /^[가-힣]+\d+(-\d+)?$/.test(no) ? '마을' : /^(M|9\d{3})/.test(no) || /^\d{4}([A-Z]|\(|[가-힣])/.test(no) ? '광역' : /^\d{4}/.test(no) ? '지선' : /^\d{3}$/.test(no) ? '간선' : /^\d{2}$/.test(no) ? '순환' : '일반'; };
+const legCol = l => l.kind === 'sub' ? lcOf(l.no) : bcOf(/^(간선|지선|광역|직행|급행|마을|순환|공항|좌석)$/.test(l.type || '') ? l.type : busType(l.no));   // 서울시 길 찾기는 버스 종류를 안 줌 → 번호로 (5003A용인·5001(예약)용인 = 경기 직행좌석 빨강)
 const legChip = l => `<span class="lg" style="--lc:${legCol(l)}">${l.kind === 'sub' ? ic('sub') : ic('bus')}${esc(l.kind === 'sub' ? lbShort(l.no) : l.no)}</span>`;
 const liveTxt = p => { const v = p.live || {}; if (v.bus) return `${v.bus.no}번 ${busMin(v.bus)}${v.bus.left ? ' · ' + v.bus.left + '정거장 전' : ''}`; if (v.list && v.list[0]) return `${v.line || p.legs[0].no} ${v.list[0].lbl} · ${v.list[0].term}행`; return '실시간 정보 없음'; };
 async function openPath(name, lat, lon, reg) {
@@ -1007,18 +1008,18 @@ function kakaoH(el) {
       const ov = new K.CustomOverlay({ position: new K.LatLng(lat, lon), content: box, xAnchor: 0, yAnchor: 0, zIndex: 3 + (z || 0), clickable: !!click }); ov.setMap(m); ovs.push(ov); },
     clear() { ovs.forEach(o => o.setMap(null)); ovs = []; },
     line(pts, color, dash, w, op) { const pl = new K.Polyline({ path: pts.map(p => new K.LatLng(p[0], p[1])), strokeWeight: w || 6, strokeColor: color, strokeOpacity: op == null ? .95 : op, strokeStyle: dash ? 'shortdash' : 'solid' }); pl.setMap(m); ovs.push(pl); },
-    bounds(pts) { const bd = new K.LatLngBounds(); pts.forEach(p => bd.extend(new K.LatLng(p[0], p[1]))); m.setBounds(bd, 30, 30, 30, 30); },
+    bounds(pts) { const bd = new K.LatLngBounds(); pts.forEach(p => bd.extend(new K.LatLng(p[0], p[1]))); m.setBounds(bd, 24, 18, 14, 18); },
     fit(pts, me) { const bd = new K.LatLngBounds(); pts.forEach(p => bd.extend(new K.LatLng(p[0], p[1]))); m.setBounds(bd, 40, 40, 40, 40); m.setLevel(Math.max(2, Math.min(5, m.getLevel()))); m.setCenter(new K.LatLng(me.lat, me.lon)); },
     relayout() { const c = m.getCenter(); m.relayout(); m.setCenter(c); }, zoom: () => 20 - m.getLevel(), setZoom: z => m.setLevel(20 - z),
     go(lat, lon) { m.setLevel(3); m.panTo(new K.LatLng(lat, lon)); } };
 }
 function leafH(el) {
-  const m = L.map(el, { zoomControl: false }); m.attributionControl.setPrefix(false);
+  const m = L.map(el, { zoomControl: false, zoomSnap: 0.25 }); m.attributionControl.setPrefix(false);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m); const g = L.layerGroup().addTo(m);
   return { kind: 'leaflet', add(lat, lon, html, click, z) { const mk = L.marker([lat, lon], { icon: L.divIcon({ className: 'mk', html, iconSize: [0, 0] }), zIndexOffset: (z || 0) * 100, interactive: !!click }).addTo(g); if (click) mk.on('click', click); },
     clear() { g.clearLayers(); },
     line(pts, color, dash, w, op) { L.polyline(pts, { color, weight: w || 6, opacity: op == null ? .95 : op, dashArray: dash ? '2 8' : null, lineCap: 'round' }).addTo(g); },
-    bounds(pts) { m.fitBounds(L.latLngBounds(pts), { padding: [30, 30] }); },
+    bounds(pts) { m.fitBounds(L.latLngBounds(pts), { padding: [18, 18] }); },
     fit(pts, me) { m.fitBounds(L.latLngBounds(pts), { padding: [40, 40] }); m.setView([me.lat, me.lon], Math.min(17, Math.max(15, m.getZoom()))); },
     relayout() { m.invalidateSize(); }, zoom: () => m.getZoom(), setZoom: z => m.setZoom(z),
     go(lat, lon) { m.setView([lat, lon], 17); } };
