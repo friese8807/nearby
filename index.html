@@ -179,6 +179,7 @@ button{touch-action:manipulation}
 .diag{color:var(--muted);font-size:11px;line-height:1.5;margin-top:16px;text-align:center}
 .sec{font-size:13px;font-weight:700;color:var(--muted);margin:16px 2px 8px;display:flex;align-items:center;gap:6px}
 .sec::before{content:"";width:4px;height:14px;border-radius:3px;background:var(--accent)}
+.sec .pa.sl{margin-left:auto;padding:3px 10px;font-size:11.5px}
 .sec em{font-style:normal;font-weight:600;margin-left:auto;font-size:12px}
 
 /* 거르기 칩 (전체·지하철·버스) */
@@ -341,6 +342,9 @@ button{touch-action:manipulation}
 .ra .w{flex:1;min-width:0;display:flex;flex-direction:column;padding:5px 0}.ra .w b{font-size:14.5px;font-weight:600}.ra .s.me .w b{font-weight:900}.ra .w small{font-size:11.5px;color:var(--muted)}
 .ra .w em{font-style:normal;font-size:12px;font-weight:800;color:var(--bc);margin-top:1px}
 .ra .here{flex:none;font-size:12px;font-weight:800;color:#fff;background:var(--bc);border-radius:999px;padding:3px 9px}
+.ra .s:last-child::before{bottom:50%}.ra .s.gone .w,.ra .s.gone>i{opacity:.45}
+/* 지하철 노선 전체 (버스 노선 시트와 같은 모양): 열차는 가는 쪽을 향해 세로로, 나에게 오지 않는 열차는 흐리게 */
+.ra .s>i.tr{height:34px;margin-top:-17px;overflow:visible}.ra .s>i.tr svg{width:30px;height:16px;flex:none}.ra .s>i.tr.u svg{transform:rotate(-90deg)}.ra .s>i.tr.d svg{transform:rotate(90deg)}.ra .s>i.tr.op{opacity:.4}.ra .w em.op{color:var(--muted);font-weight:600}
 .ra .s.cut{min-height:24px}.ra .s.cut>i{display:none}.ra .s.cut span{color:var(--muted)}
 /* 시트: 역 상세·버스 노선 */
 .sh h2{margin:0;font-size:20px}
@@ -705,7 +709,7 @@ const AppKit = (() => {
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const BUILD = '1796519426';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
+const BUILD = '1796519614';            // version.txt 와 같은 숫자 — scripts/bump_version.py 가 함께 바꾼다
 AppKit.fixViewport({ gap: false });
 AppKit.autoUpdate(BUILD);
 AppKit.showErrors(BUILD);
@@ -776,6 +780,8 @@ const PATH_DEMO = { at: '08:12:30', paths: [
   { time: 38, dist: 13200, legs: [{ kind: 'sub', no: '공항철도', from: '마곡나루', to: '서울역', fy: 37.5658, fx: 126.8276, ty: 37.5547, tx: 126.9707 , pts: [[37.5658,126.8276],[37.5774,126.898],[37.5577,126.9265],[37.5427,126.9516],[37.553,126.9698]] }], live: { list: [{ lbl: '4분', term: '서울역', at: '김포공항' }, { lbl: '3전역', term: '서울역', at: '검암' }], line: '공항철도' } },
   { time: 46, dist: 14100, legs: [{ kind: 'sub', no: '9호선', from: '마곡나루', to: '여의도', fy: 37.5658, fx: 126.8276, ty: 37.5216, tx: 126.9243, pts: [[37.5658,126.8276],[37.5683,126.8414],[37.5611,126.8551],[37.5579,126.8611],[37.5511,126.8647],[37.5469,126.8747],[37.5442,126.8831],[37.5378,126.8939],[37.5348,126.9026],[37.5281,126.9179],[37.5217,126.9243]] }, { kind: 'sub', no: '5호선', from: '여의도', to: '서대문', fy: 37.5216, fx: 126.9243, ty: 37.5657, tx: 126.9667, pts: [[37.5217,126.9243],[37.527,126.9328],[37.5397,126.946],[37.5427,126.9516],[37.5536,126.9567],[37.5597,126.9645],[37.5658,126.9666]] }, { kind: 'bus', no: '172', type: '간선', from: '서대문', to: '서울역버스환승센터', fy: 37.5657, fx: 126.9667, ty: 37.5555, tx: 126.9727, pts: [[37.5657,126.9667],[37.5612,126.9680],[37.5585,126.9705],[37.5555,126.9727]] }], live: { list: [{ lbl: '진입', term: '개화', at: '마곡나루' }], line: '9호선' } },
   { time: 55, dist: 14800, legs: [{ kind: 'bus', no: '601', type: '간선', from: '마곡나루역', to: '서울역버스환승센터', fy: 37.5664, fx: 126.8275, ty: 37.5555, tx: 126.9727, pts: [[37.5664,126.8275],[37.5588,126.8492],[37.5556,126.8606],[37.5481,126.8751],[37.5372,126.8960],[37.5265,126.9070],[37.5260,126.9230],[37.5330,126.9440],[37.5420,126.9520],[37.5470,126.9640],[37.5555,126.9727]] }], live: { bus: { no: '601', type: '간선', min: 6, left: 3, next: 18 }, stop: '마곡나루역' } }] };
+const SUBLINE_DEMO = { at: '08:12:30', n: '공항철도', me: 4, st: ['서울', '공덕', '홍대입구', '디지털미디어시티', '마곡나루', '김포공항', '계양', '검암', '청라국제도시', '영종', '운서', '공항화물청사', '인천공항1터미널', '인천공항2터미널'],
+  tr: [{ i: 5, up: true, term: '서울', s: '도착', left: 1 }, { i: 2, up: false, term: '인천공항2터미널', s: '출발', left: 2 }, { i: 0, up: false, term: '인천공항2터미널', s: '진입', exp: true, left: 4 }, { i: 8, up: true, term: '서울', s: '출발', left: 4 }, { i: 3, up: true, term: '서울', s: '도착' }, { i: 11, up: false, term: '인천공항2터미널', s: '전역 출발' }] };
 const XFER_DEMO = { list: [
   { line: '9호선', from: '9호선 → 공항철도 서울역 방면', to: '공항철도 서울역 방면', steps: ['9호선 승강장 엘리베이터 이용', '지하 1층 대합실로 이동', '환승통로를 따라 공항철도 쪽으로 이동', '공항철도 엘리베이터 이용', '지하 3층으로 이동', '공항철도 서울역 방면 승강장 도착'].map(d => ({ t: '', d })) },
   { line: '9호선', from: '9호선 → 공항철도 인천공항 방면', to: '공항철도 인천공항 방면', steps: ['9호선 승강장 엘리베이터 이용', '지하 1층 대합실로 이동', '공항철도 인천공항 방면 엘리베이터 이용', '공항철도 인천공항 방면 승강장 도착'].map(d => ({ t: '', d })) },
@@ -1108,12 +1114,30 @@ const sheet = AppKit.sheet('#sheet');
 const SB = () => document.getElementById('sheetBody');
 function openStation(name) {
   const s = allSubs().find(x => x.name === name); if (!s) return;
-  SB().innerHTML = `${stHead(s)}${s.lines.map(ln => `<div class="sec"><span class="lb" style="--lc:${lcOf(ln.n)}">${esc(ln.n)}</span></div>${stripX(ln)}${ln.tt || ln.none ? ttRows(ln) : `
+  SB().innerHTML = `${stHead(s)}${s.lines.map(ln => `<div class="sec"><span class="lb" style="--lc:${lcOf(ln.n)}">${esc(ln.n)}</span>${ln.st ? `<button type="button" class="pa sl" data-subline="${esc(ln.n)}" data-sst="${esc(s.name)}">노선 전체 ›</button>` : ''}</div>${stripX(ln)}${ln.tt || ln.none ? ttRows(ln) : `
     <div class="lvl">${(ln.dirs || []).map(d => `<h4>${esc(d.dir)}${/순환$/.test(d.dir) ? '' : ' 방면'}</h4>${d.arr.map(a => `<div class="lv"><b style="color:${lcOf(ln.n)}">${esc(a.lbl)}</b><span>${esc(a.term)}행${a.exp ? ' <i class="tagx ex">급행</i>' : ''}${a.last ? ' <i class="tagx last">막차</i>' : ''}</span><small>지금 ${esc(a.at)}</small></div>`).join('') || '<div class="lv none">지금 오는 열차 정보가 없어요</div>'}`).join('')}</div>`}`).join('')}
     ${s.lines.length > 1 ? '<div id="xfer"><div class="sec">갈아타는 길</div><p class="lnote">불러오는 중…</p></div>' : ''}
     <p class="diag">${s.region === '수도권' ? '서울시 실시간 도착 정보' : '국토교통부 지하철 시간표'} · ${esc(S.data.at || '')} 기준</p>`;
   sheet.open();
   if (s.lines.length > 1) loadXfer(s.name);
+}
+/* 지하철 노선 전체: 모든 역을 위아래로, 지금 달리는 열차 전부 (버스 노선 시트와 같은 모양 — 서이사님 '지하철도 마찬가지') */
+async function openLine(st, n) {
+  const c = lcOf(n), hd = (sub, nx) => `<div class="rh" style="--bc:${c}"><span class="bn big">${esc(lbShort(n))}</span><div class="gr"><div class="t">${esc(n)}</div><div class="s">${esc(sub)}</div></div>${nx || ''}</div>`;
+  SB().innerHTML = `<button type="button" class="pa" data-st-back="${esc(st)}">‹ ${esc(st)}역</button>` + hd(st + '역') + '<div class="ak-empty">열차 위치를 받는 중…</div>';
+  sheet.open();
+  let R; try { R = S.demo ? SUBLINE_DEMO : await api('subline', { n, st }); } catch (e) { R = { err: e.message }; }
+  if (!sheet.isOpen || !SB().querySelector('[data-st-back]')) return;
+  if (!R.st) { SB().querySelector('.ak-empty').textContent = '노선 정보를 받지 못했어요' + (R.err ? ` (${R.err})` : ''); return; }
+  const at = {}; (R.tr || []).forEach(t => (at[t.i] = at[t.i] || []).push(t));
+  const soon = (R.tr || []).filter(t => t.left != null).sort((p, q) => p.left - q.left)[0];
+  const nx = soon ? `<div class="nx"><b class="${soon.left <= 1 ? 'soon' : ''}">${soon.left ? soon.left + '정거장 전' : '도착'}</b><small>${esc(soon.term)}행 · 가장 가까운 열차</small></div>` : '';
+  const row = (t, k) => { const h = (at[k] || []).sort((p, q) => (p.left == null) - (q.left == null)), f = h[0];
+    return `<div class="s${k === R.me ? ' me' : ''}${f ? ' has' : ''}">${f ? `<i class="bus tr ${f.up ? 'u' : 'd'}${f.left == null ? ' op' : ''}">${TRAIN_SVG}</i>` : '<i></i>'}<div class="w"><b>${esc(t)}</b>${h.map(x => `<em class="${x.left == null ? 'op' : ''}">${x.up ? '▲' : '▼'} ${esc(x.term)}행${x.s ? ' · ' + esc(x.s) : ''}${x.left != null ? ' · ' + (x.left ? x.left + '정거장 전' : '여기') : ''}${x.exp ? ' · 급행' : ''}${x.last ? ' · 막차' : ''}</em>`).join('')}</div>${k === R.me ? '<span class="here">여기</span>' : ''}</div>`; };
+  SB().innerHTML = `<button type="button" class="pa" data-st-back="${esc(st)}">‹ ${esc(st)}역</button>` + hd(`${R.st[0]} ↔ ${R.st[R.st.length - 1]}`, nx)
+    + (R.note || R.err ? `<p class="lnote${R.err ? ' warn' : ''}">${esc(R.note || R.err)}</p>` : '')
+    + `<div class="ra" style="--bc:${c}">${R.st.map(row).join('')}</div><p class="diag">서울시 실시간 열차 위치${R.at ? ' · ' + esc(R.at) + ' 기준' : ''} · ▲ ${esc(R.st[0])} 쪽 · ▼ ${esc(R.st[R.st.length - 1])} 쪽</p>`;
+  const me = SB().querySelector('.ra .s.me'); if (me) SB().scrollTop = me.offsetTop - SB().clientHeight / 2;
 }
 /* 갈아타는 길 (국토교통부 환승 이동경로 — 엘리베이터로 가는 길) */
 const stepIc = d => /엘리베이터/.test(d) ? '🛗' : /도착/.test(d) ? '🚉' : /층/.test(d) ? '↕️' : '🚶';
@@ -1147,10 +1171,10 @@ async function openRoute(rid, bid) {
     <div class="nx"><b class="${r.min <= 3 ? 'soon' : ''}">${busMin(r)}</b><small>${esc(busLeft(r))}${r.next ? ` · 다음 ${r.next}분` : ''}</small></div></div>`;
   let body = '';
   {   /* A안(서이사님 고름): 노선 선 위 정류장 자리에 버스, 내 정류장 뒤는 한 줄로 접기 */
-    const end = mi < 0 ? R.stops.length : mi + 1, at = {}; B.forEach(x => (at[x.at] = at[x.at] || []).push(x));
-    body = `<div class="ra" style="--bc:${c}">${R.more[0] ? '<div class="s cut"><i></i><span>⋮</span></div>' : ''}${R.stops.slice(0, end).map((t, k) => { const h = at[k];
-      return `<div class="s${k === mi ? ' me' : ''}${h ? ' has' : ''}">${h ? `<i class="bus">${BUS_SVG}</i>` : '<i></i>'}<div class="w">${nm(t)}${h ? h.map(x => `<em>${x.left ? x.left + '정거장 전' : '도착'}${x.min ? ' · ' + x.min + '분' : ''}${x.low ? ' · 저상' : ''}${x.crowd ? ' · ' + esc(x.crowd) : ''}</em>`).join('') : ''}</div>${k === mi ? '<span class="here">여기</span>' : ''}</div>`; }).join('')}
-      ${mi >= 0 && mi < R.stops.length - 1 ? `<div class="s past"><i></i><div class="w"><small>그다음 ${esc(R.stops[mi + 1].split('.')[0])} 등 ${R.stops.length - mi - 1}곳${R.more[1] ? ' 이상' : ''}</small></div></div>` : ''}</div>`;
+    const at = {}; B.forEach(x => (at[x.at] = at[x.at] || []).push(x));   // 전 구간 — 위아래로 밀면 먼 정류장도(서이사님), 지나간 쪽은 흐리게
+    body = `<div class="ra" style="--bc:${c}">${R.more[0] ? '<div class="s cut"><i></i><span>⋮</span></div>' : ''}${R.stops.map((t, k) => { const h = at[k];
+      return `<div class="s${k === mi ? ' me' : ''}${h ? ' has' : ''}${mi >= 0 && k > mi ? ' gone' : ''}">${h ? `<i class="bus">${BUS_SVG}</i>` : '<i></i>'}<div class="w">${nm(t)}${h ? h.map(x => `<em>${x.left ? x.left + '정거장 전' : '도착'}${x.min ? ' · ' + x.min + '분' : ''}${x.low ? ' · 저상' : ''}${x.crowd ? ' · ' + esc(x.crowd) : ''}</em>`).join('') : ''}</div>${k === mi ? '<span class="here">여기</span>' : ''}</div>`; }).join('')}
+</div>`;
   }
   SB().innerHTML = hd2 + (R.err ? `<p class="lnote warn">${esc(R.err)}</p>` : '') + body;
   const me = SB().querySelector('.ra .s.me'); if (me && me.offsetTop > SB().clientHeight * .7) SB().scrollTop = me.offsetTop - SB().clientHeight / 2;
@@ -1181,6 +1205,8 @@ document.addEventListener('click', async e => {
   const mo = t.closest('[data-more]'); if (mo) { SB().innerHTML = ({ park: parkCard, bike: bikeCard }[mo.dataset.more])(S.data[mo.dataset.more]); sheet.open(); return; }
   const go = t.closest('[data-go]'); if (go) return tabs.go(go.dataset.go);
   const rt = t.closest('[data-rt]'); if (rt) return openRoute(rt.dataset.rt, rt.dataset.bs);
+  const sl = t.closest('[data-subline]'); if (sl) return openLine(sl.dataset.sst, sl.dataset.subline);
+  const sb = t.closest('[data-st-back]'); if (sb) return openStation(sb.dataset.stBack);
   const sn = t.closest('[data-st]'); if (sn && !t.closest('.ak-sheet')) return openStation(sn.dataset.st);
   const pl = t.closest('[data-place]'); if (pl) { LS.set('place', pl.dataset.place); tabs.redraw(); AppKit.toast('위치를 바꿨어요'); return refresh(); }
   const rd = t.closest('[data-radius]'); if (rd) { LS.set('radius', +rd.dataset.radius); tabs.redraw(); AppKit.toast(`${distW(+rd.dataset.radius)} 안을 찾아요`); return refresh(); }
